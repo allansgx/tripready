@@ -3,7 +3,6 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -178,12 +177,7 @@ export default function HomeScreen() {
       />
 
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScrollView
-          contentContainerStyle={[styles.content, showsTrip ? null : styles.centered]}
-          contentInsetAdjustmentBehavior="automatic"
-          bounces={false}
-          alwaysBounceVertical={false}
-          overScrollMode="never">
+        <View style={[styles.content, showsTrip ? null : styles.centered]}>
           {isLoading ? (
             <View style={styles.status}>
               <ActivityIndicator size="large" color={colors.primary} />
@@ -209,7 +203,7 @@ export default function HomeScreen() {
           ) : (
             <EmptyState onCreate={createTrip} />
           )}
-        </ScrollView>
+        </View>
       </SafeAreaView>
     </View>
   );
@@ -234,7 +228,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   safe: { flex: 1 },
   content: {
-    flexGrow: 1,
+    flex: 1,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xxl + spacing.md,
     // A barra de abas do iOS é translúcida e flutua sobre o conteúdo.
