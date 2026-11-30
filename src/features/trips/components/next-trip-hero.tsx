@@ -1,6 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { FlagRow } from '@/features/trips/components/flag-row';
@@ -154,6 +164,50 @@ function useCountUp(target: number | null, animated: boolean): number | null {
   return count?.target === target ? count.value : 0;
 }
 
+/** Abaixo disto a contagem deixa de ser o destaque, e a dica sai para abrir espaço. */
+const MIN_COUNTDOWN_SCALE = 0.6;
+
+/** `null` enquanto não mediu: um palco de altura zero é falta de espaço, não medida pendente. */
+type CountdownFit = { available: number | null; natural: number | null; dropsTip: boolean };
+
+// Uma vez fora, a dica não volta: devolvê-la tiraria de novo o espaço que a
+// fez sair, e a tela ficaria alternando.
+function settleFit(fit: CountdownFit): CountdownFit {
+  const cramped =
+    fit.available !== null &&
+    fit.natural !== null &&
+    fit.natural * MIN_COUNTDOWN_SCALE > fit.available;
+  return { ...fit, dropsTip: fit.dropsTip || cramped };
+}
+
+// A Home não rola: em tela baixa a contagem encolhe, e abaixo do piso quem
+// cede o espaço é a dica. `onLayout` ignora `transform`, então a altura
+// natural medida não muda com a escala aplicada.
+function useCountdownFit() {
+  const [fit, setFit] = useState<CountdownFit>({
+    available: null,
+    natural: null,
+    dropsTip: false,
+  });
+
+  const { available, natural } = fit;
+  const scale =
+    available !== null && natural !== null && natural > available ? available / natural : 1;
+
+  return {
+    scale,
+    dropsTip: fit.dropsTip,
+    onStageLayout: (event: LayoutChangeEvent) => {
+      const height = event.nativeEvent.layout.height;
+      setFit((current) => settleFit({ ...current, available: height }));
+    },
+    onContentLayout: (event: LayoutChangeEvent) => {
+      const height = event.nativeEvent.layout.height;
+      setFit((current) => settleFit({ ...current, natural: height }));
+    },
+  };
+}
+
 /**
  * A próxima viagem ocupando a Home: nome, destinos, estações, contagem,
  * preparação, próximo passo e uma dica de preparo. Embarque e viagem em
@@ -177,6 +231,12 @@ export function NextTripHero({
   const reduceMotion = useReduceMotion();
   const entrance = useEntrance(reduceMotion);
   const countingDays = useCountUp(countdown.days, !reduceMotion);
+  const fit = useCountdownFit();
+
+  // No iOS a barra de abas é translúcida e o inset inferior já a inclui; no
+  // Android o conteúdo da aba já termina acima dela.
+  const insets = useSafeAreaInsets();
+  const tabBarInset = Platform.OS === 'ios' ? insets.bottom : 0;
 
   // `useState`, e não `useMemo`: o React pode recalcular um memo, e aqui isso
   // seria a dica trocando debaixo do olho de quem lê.
@@ -296,7 +356,7 @@ export function NextTripHero({
 
       {/* A preparação sai do ambiente sazonal e vira superfície: daqui para
           baixo é conteúdo de trabalho, não mais ambientação. */}
-      <View style={styles.panel}>
+      <View style={[styles.panel, { paddingBottom: spacing.xl + tabBarInset }]}>
         <View style={styles.preparation}>
           <View style={styles.progressHeader}>
             <Text style={styles.progressTitle}>{sectionTitle}</Text>
@@ -351,21 +411,33 @@ export function NextTripHero({
           </View>
         </View>
 
-        <View style={styles.tip}>
-          <Text style={styles.tipLabel}>{t('trip.hero.tipLabel')}</Text>
-          <Text style={styles.tipText}>{t(tip.textKey)}</Text>
-        </View>
+        {fit.dropsTip ? null : (
+          <View style={styles.tip}>
+            <Text style={styles.tipLabel}>{t('trip.hero.tipLabel')}</Text>
+            <Text style={styles.tipText}>{t(tip.textKey)}</Text>
+          </View>
+        )}
       </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  // `flexGrow` sem `flex`: blocos em altura natural, para faltar espaço virar
-  // rolagem em vez de transbordo cortado pelo `ScrollView`.
   content: {
-    flexGrow: 1,
+    flex: 1,
     gap: BLOCK_GAP,
+  },
+  stage: {
+    flex: 1,
+    minHeight: 0,
+    justifyContent: 'center',
+  },
+  // Absoluto para ser medido sem o limite de altura do palco: no iOS o
+  // `adjustsFontSizeToFit` também encolhe pela altura, e o número virava um ponto.
+  stageContent: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
   header: {
     alignItems: 'center',
@@ -448,14 +520,11 @@ const styles = StyleSheet.create({
   // e `spacing.xxl` embaixo — para o painel ir de borda a borda e descer até o
   // fim. O respiro volta como padding aqui dentro.
   panel: {
-    flexGrow: 1,
     gap: spacing.xl,
     marginHorizontal: -spacing.xl,
     marginBottom: -spacing.xxl,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xl,
-    // A barra de abas do iOS é translúcida e flutua sobre o conteúdo.
-    paddingBottom: spacing.xxl,
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,

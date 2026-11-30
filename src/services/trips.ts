@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase/client';
-import { unwrap, unwrapRequired } from '@/services/errors';
+import { DataAccessError, unwrap, unwrapRequired } from '@/services/errors';
 import type {
   RequirementPriority,
   Trip,
@@ -24,6 +24,7 @@ export type TripRequirementBrief = {
   template_id: string | null;
   visa_rule_id: string | null;
   country_code: string | null;
+  superseded_at: string | null;
 };
 
 /** Viagem com o mínimo necessário para montar o card da listagem. */
@@ -44,20 +45,15 @@ export type TripDetail = Trip & {
   trip_requirements: TripRequirementWithGroup[];
 };
 
-/**
- * O mínimo para recalcular a checklist de uma viagem: os países, as datas e a
- * origem dos itens que já existem.
- */
-export type TripForRebuild = Pick<Trip, 'id' | 'start_date' | 'end_date'> & {
-  trip_countries: { country_code: string }[];
-  trip_requirements: {
-    id: string;
-    template_id: string | null;
-    group_id: string | null;
-    country_code: string | null;
-    completed: boolean;
-  }[];
-};
+/** Recusa de RLS no PostgREST. */
+const ROW_LEVEL_SECURITY_VIOLATION = '42501';
+
+const TRIP_LIMIT_REACHED = 'trip_limit_reached';
+
+/** A recusa que a tela veste com a frase do teto, no idioma ativo. */
+export function isTripLimitReachedError(error: unknown): boolean {
+  return error instanceof DataAccessError && error.code === TRIP_LIMIT_REACHED;
+}
 
 /** Espaço para paginação futura sem mudar as chamadas existentes. */
 export type ListOptions = {
@@ -83,7 +79,7 @@ export const tripsService = {
     let query = supabase
       .from('trips')
       .select(
-        '*, trip_countries(country_code), trip_requirements(id, title, description, priority, completed, created_at, template_id, visa_rule_id, country_code)',
+        '*, trip_countries(country_code), trip_requirements(id, title, description, priority, completed, created_at, template_id, visa_rule_id, country_code, superseded_at)',
       )
       .eq('user_id', userId)
       .order('start_date', { ascending: true, nullsFirst: false });
@@ -95,25 +91,6 @@ export const tripsService = {
 
     const rows = unwrapRequired(await query, 'Tente carregar suas viagens novamente');
     return rows as unknown as TripWithRelations[];
-  },
-
-  /**
-   * Viagens que ainda podem ter a checklist recalculada. Concluídas ficam de
-   * fora: são o registro do que a pessoa de fato preparou.
-   */
-  async listForRebuild(userId: string, today: string): Promise<TripForRebuild[]> {
-    const rows = unwrapRequired(
-      await supabase
-        .from('trips')
-        .select(
-          'id, start_date, end_date, trip_countries(country_code), trip_requirements(id, template_id, group_id, country_code, completed)',
-        )
-        .eq('user_id', userId)
-        .or(`end_date.is.null,end_date.gte.${today}`),
-      'Tente atualizar suas checklists novamente',
-    );
-
-    return rows as unknown as TripForRebuild[];
   },
 
   async getDetail(tripId: string): Promise<TripDetail | null> {
@@ -146,20 +123,34 @@ export const tripsService = {
     name: string;
     startDate?: string | null;
     endDate?: string | null;
+    /** Passaporte-base; a data da escolha só existe quando há escolha. */
+    passportCountryCode?: string | null;
   }): Promise<Trip> {
-    return unwrapRequired(
-      await supabase
-        .from('trips')
-        .insert({
-          user_id: input.userId,
-          name: input.name,
-          start_date: input.startDate ?? null,
-          end_date: input.endDate ?? null,
-        })
-        .select('*')
-        .single(),
-      'Tente criar a viagem novamente',
-    );
+    const passportCountryCode = input.passportCountryCode ?? null;
+
+    const result = await supabase
+      .from('trips')
+      .insert({
+        user_id: input.userId,
+        name: input.name,
+        start_date: input.startDate ?? null,
+        end_date: input.endDate ?? null,
+        passport_country_code: passportCountryCode,
+        passport_selected_at: passportCountryCode ? new Date().toISOString() : null,
+      })
+      .select('*')
+      .single();
+
+    // O `with check` de `trips` tem duas condições e o app sempre grava o
+    // próprio `user_id`: a recusa que sobra é o teto de viagens da conta.
+    if (result.error?.code === ROW_LEVEL_SECURITY_VIOLATION) {
+      throw new DataAccessError('Exclua uma viagem para criar outra', {
+        code: TRIP_LIMIT_REACHED,
+        cause: result.error,
+      });
+    }
+
+    return unwrapRequired(result, 'Tente criar a viagem novamente');
   },
 
   async update(

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { CountryFlag } from '@/components/ui/country-flag';
@@ -12,24 +12,22 @@ import { colors, radius, spacing, typography } from '@/theme/tokens';
 export type SelectedCity = { countryCode: string; cityName: string };
 
 /**
- * Seleção de cidades por país escolhido. As sugestões cobrem destinos comuns e
- * o campo de texto aceita qualquer outro — `city_name` é texto livre. Com mais
- * de um país os blocos viram sanfona, senão a tela deixa de caber. Sem
- * handlers, a mesma lista vira leitura — é a forma da conferência final.
+ * Seleção de cidades por país escolhido, restrita às sugestões do catálogo.
+ * Cidade gravada fora delas continua aparecendo e pode sair: o que a viagem já
+ * tem nunca some calado. Com mais de um país os blocos viram sanfona, senão a
+ * tela deixa de caber. Sem handlers, a mesma lista vira leitura — é a forma da
+ * conferência final.
  */
 export function CityStep({
   countryCodes,
   selected,
   onToggle,
-  onAdd,
   onRemoveCountry,
 }: {
   countryCodes: readonly string[];
   selected: readonly SelectedCity[];
   /** Sem ele os chips viram etiquetas, e as sugestões não escolhidas somem. */
   onToggle?: (city: SelectedCity) => void;
-  /** Sem ele o campo de digitar cidade não aparece. */
-  onAdd?: (city: SelectedCity) => void;
   /** Quando existe, cada país ganha um botão que o tira do roteiro. */
   onRemoveCountry?: (code: string) => void;
 }) {
@@ -53,7 +51,6 @@ export function CityStep({
           collapsible={collapsible}
           onOpen={() => setOpenCode((current) => (current === code ? null : code))}
           onToggle={onToggle}
-          onAdd={onAdd}
           onRemoveCountry={onRemoveCountry}
         />
       ))}
@@ -68,7 +65,6 @@ function CountrySection({
   collapsible,
   onOpen,
   onToggle,
-  onAdd,
   onRemoveCountry,
 }: {
   code: string;
@@ -77,10 +73,8 @@ function CountrySection({
   collapsible: boolean;
   onOpen: () => void;
   onToggle?: (city: SelectedCity) => void;
-  onAdd?: (city: SelectedCity) => void;
   onRemoveCountry?: (code: string) => void;
 }) {
-  const [draft, setDraft] = useState('');
   const countryName = getCountryName(code);
   const suggestions = getCitySuggestions(code);
 
@@ -89,7 +83,8 @@ function CountrySection({
   const selectedKeys = new Set(selected.map((city) => normalizeSearch(city.cityName)));
   const suggestionKeys = new Set(suggestions.map(normalizeSearch));
 
-  // Cidades digitadas pelo usuário entram depois das sugestões.
+  // Cidade que a viagem já tem e o catálogo não sugere — gravada em outro
+  // idioma ou antes de a lista mudar. Entra depois das sugestões.
   const custom = selected
     .map((city) => city.cityName)
     .filter((cityName) => !suggestionKeys.has(normalizeSearch(cityName)));
@@ -98,21 +93,6 @@ function CountrySection({
     selected.length > 0
       ? selected.map((city) => city.cityName).join(', ')
       : t('trips.cityStep.none');
-
-  function submitDraft() {
-    const typed = draft.trim();
-    if (!typed) return;
-
-    // Digitou uma sugestão: vale a grafia do catálogo, para não aparecerem duas
-    // versões da mesma cidade lado a lado.
-    const known = suggestions.find((name) => normalizeSearch(name) === normalizeSearch(typed));
-    const cityName = known ?? typed;
-
-    if (!selectedKeys.has(normalizeSearch(cityName))) {
-      onAdd?.({ countryCode: code, cityName });
-    }
-    setDraft('');
-  }
 
   return (
     <Animated.View layout={LinearTransition.duration(180)} style={styles.section}>
@@ -160,44 +140,48 @@ function CountrySection({
           exiting={FadeOut.duration(120)}
           style={styles.body}>
           {onToggle ? (
-            <View style={styles.chips}>
-              {suggestions.map((cityName) => {
-                const isSelected = selectedKeys.has(normalizeSearch(cityName));
+            suggestions.length === 0 && custom.length === 0 ? (
+              <Text style={styles.emptyBody}>{t('trips.cityStep.noSuggestions')}</Text>
+            ) : (
+              <View style={styles.chips}>
+                {suggestions.map((cityName) => {
+                  const isSelected = selectedKeys.has(normalizeSearch(cityName));
 
-                return (
+                  return (
+                    <Pressable
+                      key={cityName}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      onPress={() => onToggle({ countryCode: code, cityName })}
+                      style={[styles.chip, isSelected && styles.chipSelected]}>
+                      {isSelected ? (
+                        <Ionicons name="checkmark" size={14} color={colors.contrastText} />
+                      ) : null}
+                      <Text style={[styles.chipLabel, isSelected && styles.chipLabelSelected]}>
+                        {cityName}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+
+                {/*
+                  Esta cidade só existe na tela porque a viagem já a tem:
+                  tocá-la não desmarca, apaga. Por isso ela leva um "x" no lugar
+                  do certinho — o ícone conta o que o toque faz.
+                */}
+                {custom.map((cityName) => (
                   <Pressable
                     key={cityName}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={t('a11y.cityStep.removeCity', { city: cityName })}
                     onPress={() => onToggle({ countryCode: code, cityName })}
-                    style={[styles.chip, isSelected && styles.chipSelected]}>
-                    {isSelected ? (
-                      <Ionicons name="checkmark" size={14} color={colors.contrastText} />
-                    ) : null}
-                    <Text style={[styles.chipLabel, isSelected && styles.chipLabelSelected]}>
-                      {cityName}
-                    </Text>
+                    style={[styles.chip, styles.chipSelected]}>
+                    <Text style={[styles.chipLabel, styles.chipLabelSelected]}>{cityName}</Text>
+                    <Ionicons name="close" size={14} color={colors.contrastText} />
                   </Pressable>
-                );
-              })}
-
-              {/*
-                A cidade digitada só existe na tela porque está selecionada:
-                tocá-la não desmarca, apaga. Por isso ela leva um "x" no lugar
-                do certinho — o ícone conta o que o toque faz.
-              */}
-              {custom.map((cityName) => (
-                <Pressable
-                  key={cityName}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('a11y.cityStep.removeCity', { city: cityName })}
-                  onPress={() => onToggle({ countryCode: code, cityName })}
-                  style={[styles.chip, styles.chipSelected]}>
-                  <Text style={[styles.chipLabel, styles.chipLabelSelected]}>{cityName}</Text>
-                  <Ionicons name="close" size={14} color={colors.contrastText} />
-                </Pressable>
-              ))}
-            </View>
+                ))}
+              </View>
+            )
           ) : selected.length > 0 ? (
             <View style={styles.chips}>
               {selected.map((city) => (
@@ -209,32 +193,6 @@ function CountrySection({
           ) : (
             <Text style={styles.emptyBody}>{t('trips.cityStep.emptyCountry')}</Text>
           )}
-
-          {onAdd ? (
-            <View style={styles.addRow}>
-              <TextInput
-                style={styles.input}
-                value={draft}
-                onChangeText={setDraft}
-                placeholder={t(
-                  suggestions.length > 0
-                    ? 'trips.cityStep.addPlaceholder'
-                    : 'trips.cityStep.addPlaceholderEmpty',
-                )}
-                placeholderTextColor={colors.textSecondary}
-                returnKeyType="done"
-                onSubmitEditing={submitDraft}
-                autoCapitalize="words"
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('a11y.cityStep.addCity')}
-                onPress={submitDraft}
-                style={styles.addButton}>
-                <Ionicons name="add" size={20} color={colors.primary} />
-              </Pressable>
-            </View>
-          ) : null}
         </Animated.View>
       ) : null}
     </Animated.View>
@@ -278,25 +236,4 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipLabel: { ...typography.caption, fontWeight: '600', color: colors.text },
   chipLabelSelected: { color: colors.contrastText },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: {
-    ...typography.body,
-    flex: 1,
-    color: colors.text,
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    minHeight: 48,
-  },
-  addButton: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

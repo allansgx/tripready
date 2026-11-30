@@ -101,7 +101,7 @@ const LOCALES = {
     lang: 'pt-BR',
     dir: '',
     docs: ptBR,
-    backLabel: '← TripReady',
+    backLabel: '← Triperi',
     tagline: 'Tudo o que você precisa antes de viajar, organizado em um só lugar.',
     files: {
       home: 'index.html',
@@ -117,7 +117,7 @@ const LOCALES = {
       ['deleteAccount', 'Excluir minha conta'],
     ],
     support: (email, deleteHref, links) => ({
-      title: 'Suporte · TripReady',
+      title: 'Suporte · Triperi',
       heading: 'Suporte',
       body: `<p>Tudo o que você precisa antes de viajar, organizado em um só lugar.</p>
 <p>Para dúvidas, problemas ou pedidos relacionados aos seus dados, escreva para
@@ -133,14 +133,14 @@ como pedir caso não tenha mais o aplicativo instalado, estão em
 </ul>`,
     }),
     deleteAccount: (email) => ({
-      title: 'Excluir minha conta · TripReady',
+      title: 'Excluir minha conta · Triperi',
       heading: 'Excluir minha conta',
-      body: `<p>Você pode apagar a sua conta do TripReady e todos os dados ligados a ela.
+      body: `<p>Você pode apagar a sua conta do Triperi e todos os dados ligados a ela.
 A exclusão é <strong>permanente e irreversível</strong>.</p>
 <h2>Pelo aplicativo</h2>
 <p>É o caminho mais rápido, e não depende de ninguém:</p>
 <ul>
-<li>abra o TripReady e vá em <strong>Perfil</strong>;</li>
+<li>abra o Triperi e vá em <strong>Perfil</strong>;</li>
 <li>toque em <strong>Excluir conta</strong>, no fim da tela;</li>
 <li>digite a palavra de confirmação e conclua.</li>
 </ul>
@@ -172,7 +172,7 @@ exclusão é definitiva no momento em que acontece.</p>`,
     lang: 'en',
     dir: 'en/',
     docs: en,
-    backLabel: '← TripReady',
+    backLabel: '← Triperi',
     tagline: 'Everything you need before you travel, organized in one place.',
     files: {
       home: 'index.html',
@@ -188,7 +188,7 @@ exclusão é definitiva no momento em que acontece.</p>`,
       ['deleteAccount', 'Delete my account'],
     ],
     support: (email, deleteHref, links) => ({
-      title: 'Support · TripReady',
+      title: 'Support · Triperi',
       heading: 'Support',
       body: `<p>Everything you need before you travel, organized in one place.</p>
 <p>For questions, issues, or requests related to your data, write to
@@ -204,14 +204,14 @@ and how to request it if you no longer have the app installed, are at
 </ul>`,
     }),
     deleteAccount: (email) => ({
-      title: 'Delete my account · TripReady',
+      title: 'Delete my account · Triperi',
       heading: 'Delete my account',
-      body: `<p>You can delete your TripReady account and all the data linked to it.
+      body: `<p>You can delete your Triperi account and all the data linked to it.
 Deletion is <strong>permanent and irreversible</strong>.</p>
 <h2>From the app</h2>
 <p>This is the fastest way, and does not depend on anyone else:</p>
 <ul>
-<li>open TripReady and go to <strong>Profile</strong>;</li>
+<li>open Triperi and go to <strong>Profile</strong>;</li>
 <li>tap <strong>Delete account</strong>, at the bottom of the screen;</li>
 <li>type the confirmation word and finish.</li>
 </ul>
@@ -243,7 +243,7 @@ the moment it happens.</p>`,
     lang: 'es',
     dir: 'es/',
     docs: es,
-    backLabel: '← TripReady',
+    backLabel: '← Triperi',
     tagline: 'Todo lo que necesitas antes de viajar, organizado en un solo lugar.',
     files: {
       home: 'index.html',
@@ -259,7 +259,7 @@ the moment it happens.</p>`,
       ['deleteAccount', 'Eliminar mi cuenta'],
     ],
     support: (email, deleteHref, links) => ({
-      title: 'Soporte · TripReady',
+      title: 'Soporte · Triperi',
       heading: 'Soporte',
       body: `<p>Todo lo que necesitas antes de viajar, organizado en un solo lugar.</p>
 <p>Para dudas, problemas o solicitudes relacionadas con tus datos, escribe a
@@ -275,14 +275,14 @@ en <a href="${deleteHref}">Eliminar mi cuenta</a>.</p>
 </ul>`,
     }),
     deleteAccount: (email) => ({
-      title: 'Eliminar mi cuenta · TripReady',
+      title: 'Eliminar mi cuenta · Triperi',
       heading: 'Eliminar mi cuenta',
-      body: `<p>Puedes eliminar tu cuenta de TripReady y todos los datos vinculados a ella.
+      body: `<p>Puedes eliminar tu cuenta de Triperi y todos los datos vinculados a ella.
 La eliminación es <strong>permanente e irreversible</strong>.</p>
 <h2>Desde la aplicación</h2>
 <p>Es el camino más rápido, y no depende de nadie más:</p>
 <ul>
-<li>abre TripReady y ve a <strong>Perfil</strong>;</li>
+<li>abre Triperi y ve a <strong>Perfil</strong>;</li>
 <li>toca <strong>Eliminar cuenta</strong>, al final de la pantalla;</li>
 <li>escribe la palabra de confirmación y termina.</li>
 </ul>
@@ -376,7 +376,7 @@ function documentPage(locale, key, doc) {
   return page({
     locale,
     key,
-    title: `${doc.title} · TripReady`,
+    title: `${doc.title} · Triperi`,
     heading: doc.title,
     meta: config.meta(doc),
     body,
@@ -399,8 +399,8 @@ ${config.homeLinks.map(([key, label]) => `<li><a href="${urlFor(locale, key)}">$
     page({
       locale,
       key: 'home',
-      title: 'TripReady',
-      heading: 'TripReady',
+      title: 'Triperi',
+      heading: 'Triperi',
       meta: config.tagline,
       showBack: false,
       body: homeBody,

@@ -1,63 +1,61 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/features/auth/auth-context';
-import { syncAllTripReminders } from '@/features/notifications/data/reminder-scheduler';
 import { TripCard } from '@/features/trips/components/trip-card';
 import { TripFilterBar } from '@/features/trips/components/trip-filter-bar';
+import { showTripLimitDialog } from '@/features/trips/components/trip-limit-dialog';
+import { hasReachedTripLimit } from '@/features/trips/domain/trip-limits';
 import {
   buildTripSummaries,
   filterTripSummaries,
   type TripFilter,
-  type TripSummary,
 } from '@/features/trips/domain/trip-summary';
+import { useTrips } from '@/features/trips/hooks/use-trips';
 import { t } from '@/i18n';
-import { tripsService } from '@/services';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
+
+const BRAND_LOGO = require('@/assets/images/splash-icon.png');
 
 /**
  * A lista de viagens: uma só, na ordem de `buildTripSummaries`, com filtros
  * rápidos no topo no lugar de cabeçalhos de seção.
  */
 export default function TripsScreen() {
-  const { user } = useAuth();
   const router = useRouter();
-
-  const [summaries, setSummaries] = useState<TripSummary[]>([]);
+  const { rows, isLoading, hasLoadError: needsRetry, refreshIfStale, reload } = useTrips();
   const [filter, setFilter] = useState<TripFilter>('all');
-  const [isLoading, setIsLoading] = useState(true);
-  const [needsRetry, setNeedsRetry] = useState(false);
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    setNeedsRetry(false);
-    try {
-      const rows = await tripsService.listWithRelations(user.id);
-      setSummaries(buildTripSummaries(rows));
-
-      // Reconciliação completa: é aqui que lembrete de viagem excluída some.
-      void syncAllTripReminders(rows).catch(() => {});
-    } catch {
-      setNeedsRetry(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
-
-  // Recarrega ao voltar da criação da viagem ou da checklist.
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      refreshIfStale();
+    }, [refreshIfStale]),
   );
 
-  const createTrip = () => router.push('/trip-new');
+  const summaries = buildTripSummaries(rows);
   const visible = filterTripSummaries(summaries, filter);
   const isReady = !isLoading && !needsRetry;
+
+  // Lista ainda não carregada não barra ninguém: sem contagem, quem recusa é a
+  // policy, e a tela de criação traduz a recusa.
+  function createTrip() {
+    if (hasReachedTripLimit(isReady ? summaries.length : null)) {
+      showTripLimitDialog();
+      return;
+    }
+    router.push('/trip-new');
+  }
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -88,11 +86,7 @@ export default function TripsScreen() {
         ) : needsRetry ? (
           <View style={styles.centered}>
             <Text style={styles.hint}>{t('trips.error.loadRetry')}</Text>
-            <Button
-              label={t('trips.list.loadRetryButton')}
-              onPress={() => void load()}
-              variant="ghost"
-            />
+            <Button label={t('trips.list.loadRetryButton')} onPress={reload} variant="ghost" />
           </View>
         ) : summaries.length === 0 ? (
           <EmptyState onCreate={createTrip} />
@@ -163,9 +157,7 @@ function FilterEmptyState({
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
     <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Ionicons name="airplane" size={30} color={colors.primary} />
-      </View>
+      <Image source={BRAND_LOGO} style={styles.emptyLogo} resizeMode="contain" />
       <Text style={styles.emptyTitle}>{t('trips.list.emptyTitle')}</Text>
       <Text style={styles.emptyText}>{t('trips.list.emptyText')}</Text>
       <View style={styles.emptyAction}>
@@ -217,13 +209,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
     paddingHorizontal: spacing.lg,
   },
-  emptyIcon: {
+  emptyLogo: {
     width: 72,
     height: 72,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: spacing.sm,
   },
   emptyTitle: {

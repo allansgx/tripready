@@ -328,7 +328,7 @@ depende da identidade do app.
 Instalar o pacote **quebra o Expo Go**, e o `--go` não salva. O CLI decide o
 scheme dos links em `resolveOptions.js` perguntando apenas se `expo-dev-launcher`
 resolve — a flag não é consultada nessa decisão. Com o pacote presente, o QR
-passa a apontar para `tripready://` e o iPhone abre o navegador em vez do app.
+passa a apontar para `triperi://` e o iPhone abre o navegador em vez do app.
 
 Por isso ele foi removido. Reinstalar com `npx expo install expo-dev-client`
 imediatamente antes do primeiro `eas build --profile development`, que é quando
@@ -339,7 +339,7 @@ ambiente de teste, o projeto fica sem ele.
 
 **Conferir o App ID do Sign in with Apple.** O app já usa login com Apple, então
 existe um App ID registrado no portal da Apple, com um bundle identifier
-próprio. Se ele não for `com.tripready.app`, o login para de funcionar no build
+próprio. Se ele não for `com.triperi.app`, o login para de funcionar no build
 assinado. Trocar o identificador antes do primeiro envio é trivial; depois de
 publicar na App Store é impossível. O mesmo valor está em `ios.bundleIdentifier`
 e em `android.package`.
@@ -359,7 +359,7 @@ conferir que o número que saiu é o esperado antes de submeter.
 
 **Refazer o fluxo de permissão.** No Expo Go quem pede a permissão é o Expo Go,
 e é o nome dele que aparece no diálogo do sistema. No build assinado a permissão
-nasce do zero e o diálogo diz "TripReady". Vale repetir o roteiro da §9 inteiro
+nasce do zero e o diálogo diz "Triperi". Vale repetir o roteiro da §9 inteiro
 uma vez, incluindo o convite — a marca `tripready:reminders-asked` vive no
 AsyncStorage do app, que também nasce vazio.
 

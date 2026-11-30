@@ -8,6 +8,8 @@ import type { Message } from '../message.ts';
 export const messages = {
   'profile.language.title': 'IDIOMA',
   'profile.language.system': 'Padrão do dispositivo',
+  'profile.language.sheetTitle': 'Idioma do app',
+  'a11y.language.current': 'Idioma do app: {language}',
 
   'common.action.back': 'Voltar',
   'common.action.close': 'Fechar',
@@ -18,12 +20,14 @@ export const messages = {
   'common.action.clear': 'Limpar',
   'common.action.change': 'Alterar',
   'common.action.retry': 'Tentar de novo',
+  'common.action.gotIt': 'Entendi',
   'common.search.placeholder': 'Buscar...',
 
   'a11y.avatar.profilePhoto': 'Foto do perfil',
   'a11y.textField.showPassword': 'Mostrar senha',
   'a11y.textField.hidePassword': 'Ocultar senha',
   'a11y.accordion.sectionProgress': '{title}, {done} de {total} verificados',
+  'a11y.codeField.label': 'Código de verificação',
 
   'date.picker.previousYear': 'Ano anterior',
   'date.picker.nextYear': 'Próximo ano',
@@ -45,6 +49,7 @@ export const messages = {
   'trip.edit.section.countries': 'PAÍSES',
   'trip.edit.section.cities': 'CIDADES',
   'trip.edit.section.dates': 'DATAS',
+  'trip.edit.section.passport': 'PASSAPORTE',
   'passports.section.title': 'PASSAPORTES',
   'trips.tips.sectionTitle': 'DICA PARA SUA PRÓXIMA VIAGEM',
 
@@ -71,7 +76,7 @@ export const messages = {
   'auth.error.invalidEmailFormat': 'E-mail inválido.',
   'auth.error.invalidPassword': 'Informe uma senha válida.',
   'auth.error.rateLimited': 'Muitas tentativas seguidas. Aguarde alguns minutos.',
-  'auth.error.tooManyRequests': 'Por segurança, aguarde 60 segundos antes de tentar de novo.',
+  'auth.error.tooManyRequests': 'Por segurança, aguarde um pouco antes de tentar de novo.',
   'auth.error.currentPasswordRequired': 'Informe sua senha atual.',
   'auth.error.currentPasswordInvalid': 'A senha atual não confere.',
   'auth.error.samePassword': 'A nova senha precisa ser diferente da atual.',
@@ -79,6 +84,7 @@ export const messages = {
   'auth.error.callbackFailed': 'Falha na autenticação: {code}',
   'auth.error.missingAuthUrl': 'O Supabase não retornou a URL de autenticação.',
   'auth.error.missingAppleToken': 'A Apple não retornou o identity token.',
+  'auth.error.invalidOrExpiredCode': 'Código incorreto ou expirado. Peça um novo.',
 
   'auth.password.rule.length': 'Pelo menos {min} caracteres',
   'auth.password.rule.uppercase': 'Letra maiúscula',
@@ -116,7 +122,7 @@ export const messages = {
   'auth.login.continueWithEmail': 'Entrar com e-mail',
 
   'auth.emailLogin.title': 'Entrar',
-  'auth.emailLogin.subtitle': 'Use o e-mail e a senha da sua conta TripReady.',
+  'auth.emailLogin.subtitle': 'Use o e-mail e a senha da sua conta Triperi.',
   'auth.emailLogin.error.empty': 'Preencha e-mail e senha.',
   'auth.emailLogin.submit': 'Entrar',
   'auth.emailLogin.forgotPassword': 'Esqueci minha senha',
@@ -127,20 +133,39 @@ export const messages = {
   'auth.signUp.error.missingName': 'Informe seu nome.',
   'auth.signUp.error.invalidPassword': 'A senha ainda não cumpre todos os requisitos.',
   'auth.signUp.error.passwordMismatch': 'As senhas não coincidem.',
-  'auth.signUp.confirmEmail.title': 'Confirme seu e-mail',
-  'auth.signUp.confirmEmail.subtitle':
-    'Enviamos um link de confirmação para {email}. Abra o link e volte para entrar.',
-  'auth.signUp.confirmEmail.backToLogin': 'Voltar para o login',
   'auth.signUp.field.confirmPassword.label': 'Confirmar senha',
   'auth.signUp.field.confirmPassword.placeholder': 'Repita a senha',
   'auth.signUp.submit': 'Criar conta',
 
+  'auth.confirmEmail.title': 'Verifique seu e-mail',
+  'auth.confirmEmail.subtitle':
+    'Enviamos um código de {length} dígitos para {email}. Insira-o abaixo para confirmar sua conta.',
+  'auth.confirmEmail.error.incomplete': 'Digite o código completo.',
+  'auth.confirmEmail.confirm': 'Confirmar',
+  'auth.confirmEmail.resendQuestion': 'Não recebeu o código?',
+  'auth.confirmEmail.resend': 'Reenviar',
+  'auth.confirmEmail.resendCountdown': 'Reenviar em {seconds}s',
+  'auth.confirmEmail.resendSuccess': 'Enviamos um novo código.',
+
   'auth.forgotPassword.title': 'Recuperar senha',
-  'auth.forgotPassword.subtitle': 'Enviaremos um link para você voltar a acessar a conta.',
+  'auth.forgotPassword.subtitle': 'Enviaremos um código para você voltar a acessar a conta.',
   'auth.forgotPassword.error.empty': 'Informe o e-mail da conta.',
-  'auth.forgotPassword.success':
-    'Se existir uma conta com esse e-mail, o link de recuperação já está a caminho. O link abre o app com a sessão iniciada.',
-  'auth.forgotPassword.submit': 'Enviar link de recuperação',
+  'auth.forgotPassword.submit': 'Enviar código',
+  'auth.forgotPassword.cooldown': 'Aguarde {seconds}s para enviar de novo',
+
+  'auth.resetPassword.code.title': 'Código de segurança',
+  'auth.resetPassword.code.subtitle':
+    'Enviamos um código de {length} dígitos para {email}. Insira-o para prosseguir com a redefinição.',
+  'auth.resetPassword.code.error.incomplete': 'Digite o código completo.',
+  'auth.resetPassword.code.verify': 'Verificar',
+  'auth.resetPassword.code.resendQuestion': 'Não recebeu o código?',
+  'auth.resetPassword.code.resend': 'Reenviar',
+  'auth.resetPassword.code.resendCountdown': 'Reenviar em {seconds}s',
+  'auth.resetPassword.code.resendSuccess': 'Enviamos um novo código.',
+  'auth.resetPassword.newPassword.title': 'Nova senha',
+  'auth.resetPassword.newPassword.subtitle':
+    'Crie uma senha segura com pelo menos {min} caracteres.',
+  'auth.resetPassword.newPassword.submit': 'Redefinir senha',
 
   'auth.changePassword.title': 'Alterar senha',
   'auth.changePassword.error.missingCurrent': 'Informe sua senha atual.',
@@ -174,16 +199,11 @@ export const messages = {
   'passports.section.primaryTag': 'Principal',
   'passports.error.connection': 'Sua conexão oscilou. Tente de novo.',
   'passports.error.loginRequired': 'Faça login para adicionar um passaporte.',
-  'passports.error.onlyOne':
-    'Este é o seu único passaporte. Adicione outro e defina-o como principal para poder remover este.',
-  'passports.error.mustPromoteFirst':
-    'Este é o seu passaporte principal. Defina outro como principal antes de removê-lo.',
+  'passports.error.onlyOne': 'Este é o seu único passaporte. Adicione outro antes de remover este.',
 
   'passports.dialog.cannotComplete': 'Não foi possível concluir',
   'passports.dialog.onlyPrimary.message':
-    'Este é o seu único passaporte e está definido como principal. Para removê-lo, adicione outro passaporte e defina-o como principal.',
-  'passports.dialog.primary.message':
-    'Passaporte principal. Para removê-lo, defina outro passaporte como principal antes.',
+    'Este é o seu único passaporte. Para removê-lo, adicione outro antes.',
   'passports.section.pendingRulesTag': 'Regras em preparação',
   'passports.dialog.pendingRules.message':
     'Ainda não temos as regras de entrada para este passaporte. Sua checklist segue com os documentos e o passo de conferir as exigências de cada destino.',
@@ -191,6 +211,19 @@ export const messages = {
   'passports.dialog.remove': 'Remover passaporte',
   'passports.dialog.removeConfirm.title': 'Remover {name}?',
   'passports.dialog.removeConfirm.message': 'Você pode adicioná-lo de novo quando quiser.',
+  'passports.dialog.removeConfirm.withTrips': {
+    one: '{count} viagem usa este passaporte. Ela continua salva, com a checklist intacta, e vai pedir a escolha de outro.',
+    other:
+      '{count} viagens usam este passaporte. Elas continuam salvas, com as checklists intactas, e vão pedir a escolha de outro.',
+  },
+  'passports.dialog.removeConfirm.completedOnly':
+    'Suas viagens concluídas continuam exatamente como estão.',
+  'passports.promoted.title': 'Passaporte principal atualizado',
+  'passports.promoted.notice': '{country} agora é o seu passaporte principal.',
+  'trips.passport.review.title': 'Escolha o passaporte desta viagem',
+  'trips.passport.review.message':
+    'O passaporte que você usava aqui saiu do seu perfil. Escolha outro para as exigências de entrada voltarem a ser conferidas.',
+  'trips.passport.review.action': 'Escolher passaporte',
   'passports.dialog.removeConfirm.confirm': 'Remover',
 
   'passports.picker.search.byCity': 'Buscar país ou cidade...',
@@ -340,11 +373,10 @@ export const messages = {
 
   'trips.cityStep.none': 'Nenhuma cidade ainda',
   'trips.cityStep.emptyCountry': 'Cidades a definir neste país.',
-  'trips.cityStep.addPlaceholder': 'Adicionar outra cidade',
-  'trips.cityStep.addPlaceholderEmpty': 'Digite uma cidade deste país',
+  'trips.cityStep.noSuggestions':
+    'Ainda não temos sugestões de cidades por aqui — dá para seguir sem escolher nenhuma.',
   'a11y.cityStep.openCountry': 'Mostra as cidades deste país',
   'a11y.cityStep.removeCountry': 'Remover {country} do roteiro',
-  'a11y.cityStep.addCity': 'Adicionar cidade',
   'a11y.cityStep.removeCity': 'Remover {city}',
 
   'a11y.celebration.close': 'Fechar comemoração',
@@ -393,6 +425,10 @@ export const messages = {
   'trips.list.emptyText':
     'Crie sua primeira viagem para descobrir o que precisa verificar antes de embarcar.',
 
+  'trips.limit.title': 'Limite de viagens atingido',
+  'trips.limit.message':
+    'Você já tem {max} viagens guardadas. Para criar uma nova, exclua uma que já não precisa acompanhar. Estamos trabalhando para ampliar esse limite.',
+
   'trips.filterEmpty.ongoing.text': 'Quando sua viagem começar, ela aparece aqui.',
   'trips.filterEmpty.ongoing.action': 'Ver as futuras',
   'trips.filterEmpty.upcoming.text': 'Que tal marcar a próxima?',
@@ -416,6 +452,21 @@ export const messages = {
   'a11y.trips.menuOptions': 'Opções da viagem',
   'trips.checklist.empty': 'Sua checklist aparece aqui assim que ficar pronta.',
   'trips.checklist.itemCount': { one: '{count} item', other: '{count} itens' },
+  'trips.checklist.superseded.title': 'NÃO SE APLICAM MAIS',
+  'trips.checklist.superseded.hint':
+    'Estes itens vieram do passaporte anterior desta viagem. Ficam aqui para você saber o que mudou.',
+  'trip.edit.passport.hint': 'A troca vale na hora e revisa a checklist desta viagem.',
+  'trip.passport.change.title': 'Alterar o passaporte da viagem?',
+  'trip.passport.change.message':
+    'Alguns itens da sua checklist podem mudar, porque as exigências de entrada dependem do passaporte selecionado. Vamos revisar os itens afetados e preservar seu progresso sempre que possível.',
+  'trip.passport.change.confirm': 'Alterar e revisar checklist',
+  'trip.passport.changed.same': 'Passaporte atualizado. Sua checklist continua igual.',
+  'trip.passport.changed.superseded': {
+    one: 'Passaporte atualizado. {count} item da checklist não se aplica mais.',
+    other: 'Passaporte atualizado. {count} itens da checklist não se aplicam mais.',
+  },
+  'trip.passport.change.error': 'Não foi possível atualizar agora. Tente de novo.',
+  'trip.passport.change.conflict': 'Esta viagem mudou em outro lugar. Vamos recarregar.',
   'trips.checklist.refresh': 'Atualizar checklist',
   'trips.checklist.unverifiedDestinations':
     'Para {countries}, confira as exigências de entrada na fonte oficial — ainda não temos a regra conferida desses destinos.',
@@ -430,7 +481,7 @@ export const messages = {
   'a11y.requirement.check': 'Marcar {title} como verificado',
 
   'requirement.affiliateDisclosure':
-    'Algumas indicações podem gerar comissão para o TripReady, sem custo adicional para você.',
+    'Algumas indicações podem gerar comissão para o Triperi, sem custo adicional para você.',
   'requirement.officialReminder': 'Confirme sempre nos canais oficiais antes de viajar.',
   'requirement.notFound': 'Este item não está mais na sua checklist.',
   'requirement.error.loadRetry': 'Sua conexão oscilou. Volte e abra o item de novo.',
@@ -443,10 +494,13 @@ export const messages = {
   'trip.name.label': 'Nome da viagem',
   'trip.countryStep.title': 'Para onde você vai?',
 
+  'trip.new.title.passport': 'Com qual passaporte você vai viajar?',
   'trip.new.title.countries': 'Para onde você vai?',
   'trip.new.title.cities': 'Quais cidades você pretende visitar?',
   'trip.new.title.dates': 'Quando você vai viajar?',
   'trip.new.title.name': 'Como quer chamar esta viagem?',
+  'trip.new.subtitle.passport':
+    'As exigências de entrada mudam conforme o passaporte. Dá para alterar depois.',
   'trip.new.subtitle.countries': 'Escolha um ou mais países do seu roteiro.',
   'trip.new.subtitle.cities':
     'Escolha as cidades que já estão no plano. Dá para decidir isso depois.',
@@ -466,6 +520,9 @@ export const messages = {
   },
   'trip.new.name.placeholder': 'Minha viagem',
 
+  'trips.passport.label': 'Passaporte: {country}',
+  'trip.review.passport.label': 'PASSAPORTE',
+  'trip.review.passport.action': 'Alterar passaporte',
   'trip.review.dates.label': 'DATAS',
   'trip.review.dates.action': 'Alterar datas',
   'trip.review.itinerary.label': 'ROTEIRO',

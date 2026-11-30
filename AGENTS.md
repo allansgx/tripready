@@ -1,4 +1,4 @@
-# TripReady — Development Guidelines
+# Triperi — Development Guidelines
 
 ## Expo HAS CHANGED
 
@@ -78,14 +78,19 @@ sem aviso.
 
 Toda migration que cria tabela precisa, no mesmo arquivo:
 
-1. `enable row level security` — sem isso a tabela nasce legível e gravável,
-   porque `20260905120200_table_grants.sql` deixou um `alter default privileges`
-   concedendo tudo a `authenticated` em cada tabela nova do schema.
+1. `enable row level security` — sem isso a tabela fica exposta, e de um jeito
+   silencioso: é a ausência de privilégio que faz o esquecimento aparecer como
+   403 em vez de virar dado aberto.
 2. Policies explícitas por operação, sempre `to authenticated`, filtrando pelo
    dono (`auth.uid()` ou `is_trip_owner`).
 3. `grant` só do que a tabela precisa e `revoke` do que ela não deve aceitar —
    tabela de catálogo é somente leitura para o cliente.
-4. Nada para `anon`: o app não tem dado público.
+4. `revoke all ... from anon`, explícito. Não basta não conceder: o Supabase
+   deixa um `alter default privileges ... to anon` no banco antes da primeira
+   migration, e `20260919120000_anon_table_privileges.sql` fechou as tabelas que
+   existiam, mas não garante as futuras — `alter default privileges` só cancela
+   a concessão feita pelo mesmo papel. `anon` é o papel de qualquer requisição
+   antes do login, e a chave publicável vai no bundle do app.
 5. Se a tabela guarda texto que o usuário lê, a tradução entra no mesmo
    arquivo — para os três idiomas.
 
@@ -94,6 +99,20 @@ Toda migration que cria tabela precisa, no mesmo arquivo:
 Funções: `security invoker` por padrão. `security definer` apenas quando a
 operação exigir privilégio que o usuário não tem e, nesse caso, sempre com
 `set search_path = ''` e `revoke execute ... from public, anon`.
+
+Operação que grava em mais de uma tabela ou linha relacionada vai para uma
+função, e não para várias chamadas do cliente: pelo PostgREST cada chamada é a
+sua própria transação. A regra de negócio continua em TypeScript, testável sem
+Supabase; a função só aplica uma decisão já tomada.
+
+A data de referência vem do cliente, nunca de `current_date`: o banco trabalha em
+UTC e o app na data local do aparelho (`todayISO`), e uma viagem terminando hoje
+seria concluída para um e em andamento para o outro.
+
+Uma validação de propriedade que a policy não possa assumir sem travar edição
+legítima mora no caminho de escrita, não na policy. Exemplo real: exigir no
+`with check` de `trips` que o passaporte exista impediria renomear justamente a
+viagem que o app está pedindo para a pessoa corrigir.
 
 Antes de `db push`, conferir que as duas listas batem:
 
@@ -105,6 +124,55 @@ diff \
 
 Os padrões são ancorados em `^` de propósito: sem isso, a mesma frase escrita no
 comentário de uma migration entra na contagem e o resultado mente.
+
+## Autenticação
+
+- Segredo nunca vai para o app: `EXPO_PUBLIC_*` é, por definição, público. A
+  Service Role Key só existe no runtime de Edge Function, nunca no bundle nem
+  no `.env` do app.
+- A recuperação de senha nunca revela se a conta existe: a resposta e o tempo
+  de resposta são os mesmos para conta elegível, conta sem login por e-mail e
+  e-mail que não existe.
+- Conta com senha e conta OAuth são distinguidas pelas `identities` do
+  usuário, nunca por presunção a partir do formato do e-mail.
+- Rate limiting é do servidor — o nativo do Supabase (GoTrue) é sempre a
+  primeira opção. O cliente só espelha o valor para dar feedback (contagem
+  regressiva, botão desabilitado); ele nunca é quem decide o limite.
+- Texto de e-mail é a exceção deliberada à regra do `t()` (seção "Idiomas"):
+  mora nos templates do painel do Supabase, não no dicionário do app.
+- `config.toml` não governa o projeto remoto sozinho — os dois precisam ser
+  mantidos em par manualmente. Uma mudança feita só no painel (rate limit,
+  `max_frequency`, `enable_confirmations`) deixa o arquivo local desatualizado
+  até alguém lembrar de espelhar.
+- Uma checagem de identidade feita a partir de uma Edge Function com Service
+  Role nunca deve passar por um endpoint que também arma o envio de e-mail —
+  `admin.generateLink` faz isso mesmo sem enviar nada, porque grava o mesmo
+  timestamp de cooldown que o envio real depende de ler. Isso já quebrou a
+  recuperação de senha em produção: a própria checagem rearmava o cooldown
+  antes do envio de verdade, que então falhava sempre com 429. Para checar
+  identidade sem esse efeito colateral, usar `GET /admin/users?filter=` (acha
+  o id) seguido de `admin.getUserById` (traz as `identities`) — nenhum dos
+  dois toca o cooldown de envio.
+
+**Decisões registradas, com data e motivo — não são lei natural, são parâmetros
+que podem mudar:**
+
+- Confirmação de cadastro e recuperação de senha usam código de 6 dígitos por
+  e-mail, não link (19/09/2026) — o Expo Go não abre de forma confiável o deep
+  link de um e-mail de confirmação durante o desenvolvimento.
+- A recuperação de senha passa por uma Edge Function própria
+  (`request-password-reset`), em vez de chamar `resetPasswordForEmail` direto
+  do app (19/09/2026) — o `/recover` nativo do Supabase manda e-mail para
+  qualquer conta com aquele endereço, sem olhar o provedor; uma conta só-Google
+  ganharia senha por ali. Decisão de produto, não limitação técnica descoberta
+  depois. A função só chama o `resetPasswordForEmail` nativo quando a conta
+  tem identidade de e-mail — o envio em si continua pelo SMTP e pelo template
+  já configurados no painel do Supabase, nada passa pela API do Resend
+  diretamente.
+- Rate limit e expiração do código: `otp_length = 6`, `otp_expiry = 600s`,
+  `max_frequency = 1m`, `email_sent = 10/h`, `token_verifications = 15` — são
+  parâmetros, revisar se o volume real de uso mudar.
+- Idioma dos e-mails: só pt-BR por enquanto.
 
 ## Regras de negócio
 
@@ -118,7 +186,29 @@ Ordenação:
 2. Próximas, pela data de início
 3. Concluídas, pela data de término mais recente
 
-Nunca assumir que o passaporte do usuário é brasileiro. O passaporte usado deve ser determinado pelo passaporte principal cadastrado pelo usuário. Atualmente o catálogo de regras de visto possui dados para BR, mas a arquitetura deve suportar outros países.
+Nunca assumir que o passaporte do usuário é brasileiro. Atualmente o catálogo de
+regras de visto possui dados para BR, mas a arquitetura deve suportar outros
+países.
+
+**O passaporte-base é da viagem, não do perfil.** `trips.passport_country_code`
+guarda o país do passaporte escolhido na criação, e é ele que decide as regras de
+entrada daquela viagem. O passaporte principal do perfil é apenas o valor
+**pré-selecionado** na próxima viagem: promover outro principal não altera
+checklist nenhuma.
+
+Trocar o passaporte de uma viagem revisa a checklist na mesma transação
+(`apply_trip_passport_change`) e exige confirmação própria — nunca sai junto com
+o "Salvar" do formulário. Viagem concluída não troca de passaporte: ela é o
+registro do que foi preparado.
+
+Não há chave estrangeira entre `trips` e `passports`, e isso é deliberado: com
+FK, apagar a linha referenciada obriga a escrever em todas as linhas que a
+referenciam, e nenhum `on delete` sabe poupar as viagens concluídas. O vínculo
+sai da comparação entre o código gravado na viagem e os passaportes que o perfil
+tem agora (`linkState`), o que depende de `passports` continuar com
+`unique (user_id, country_code)` — se essa constraint cair, o modelo precisa de
+um id. Recadastrar um passaporte do mesmo país religa as viagens sozinho, sem
+nenhuma escrita de reparo.
 
 ### Passaportes
 
@@ -127,10 +217,22 @@ nunca é filtrada pela cobertura de regras** — guardar o país real é o que m
 a viagem doméstica correta, e é o que deixa a checklist melhorar sozinha quando
 as regras daquele país chegarem.
 
-Sem passaporte principal o motor não tem como decidir nada: a viagem deixa de ser
+Sem passaporte o motor não tem como decidir nada: a viagem deixa de ser
 doméstica, o próprio país do viajante passa a receber item de fronteira e nenhum
-item de visto é gerado. Por isso o app exige um passaporte antes de entrar, e por
-isso não existe "seguir sem informar".
+item de visto é gerado. Por isso o app exige um passaporte antes de entrar, exige
+a escolha de um na criação da viagem, e por isso não existe "seguir sem
+informar". A coluna nasceu anulável e o estado sem passaporte existe no domínio
+só para que relaxar essa regra um dia seja mudança de tela, e não de schema.
+
+**Remover um passaporte do perfil não escreve em `trips`.** As viagens futuras e
+em andamento passam a pedir a escolha de outro, por derivação
+(`needsEntryRulesReview`); as concluídas não mudam em nada e continuam explicadas
+pelo código gravado nelas. O único passaporte que não sai é o último. Remover o
+principal é permitido: `delete_passport` promove o mais antigo dos restantes na
+mesma transação, e a promoção é anunciada — ninguém pediu por ela.
+
+A viagem guarda o **código do país** do passaporte usado, e mais nada. Nunca
+número, validade, foto ou biometria.
 
 O que a cobertura governa é **o que o app diz**, nunca quem entra.
 `supported_passport_countries` lista os passaportes que já passaram no critério
@@ -155,6 +257,39 @@ condições:
 Nada disso se deduz de `select distinct passport_country_code from visa_rules`: a
 primeira regra coletada de um país não é promessa de suporte.
 
+### Regras de visto
+
+Uma classificação errada aqui não é bug de tela: é um viajante que chega ao
+aeroporto sem o visto que precisava. Por isso **na dúvida, não cadastra** — o
+destino sem regra continua coberto pelo requisito genérico de exigências de
+entrada, que já manda consultar a fonte oficial.
+
+Fonte primária é o **órgão de imigração ou a chancelaria do país de destino**,
+apontando para a página específica de requisitos de entrada, nunca para a home.
+O Portal Consular do MRE é corroborativo: serve para detectar divergência, não
+para fundamentar a linha. Blog, agência de viagem, comparador de visto,
+Wikipédia, mapa de "visa requirements" de terceiros e resposta de modelo de
+linguagem sem conferência humana não fundamentam nada. **Divergência entre a
+fonte do destino e o MRE bloqueia a linha** — não vira escolha silenciosa.
+
+`verified_at` é a data em que **uma pessoa abriu a página oficial e leu a
+informação**. Não é a data da migration nem a data em que o dado apareceu em
+outro lugar. É a coluna que responde "o quanto este dado é recente", e ela só
+vale se for verdadeira.
+
+Ausência de um país numa lista de exigência é evidência de isenção, mas precisa
+ser **lida na fonte**, nunca inferida de resumo de busca. Pertencer a um bloco
+(MERCOSUL, Comunidade Andina) também não determina resultado: explica no máximo
+qual documento é aceito.
+
+**Exigência que vale independentemente do visto não é regra de visto.**
+`visa_rules` responde "este passaporte precisa de visto para este destino". Um
+formulário de chegada, um seguro obrigatório ou um certificado de vacinação é
+cobrado mesmo de quem é isento — então mora em `requirement_template` com escopo
+de país, ligado ao destino por `requirement_template_countries`, como qualquer
+outra exigência de entrada específica. Cada um desses precisa de fonte oficial
+própria e das três traduções no mesmo arquivo de migration.
+
 ### Checklist
 
 Prioridades: `required`, `recommended`, `informational`.
@@ -164,6 +299,20 @@ Prioridades: `required`, `recommended`, `informational`.
 - `informational` não contribui para o progresso.
 
 Manter essa lógica centralizada e reutilizável.
+
+`superseded_at` é um eixo à parte de `completed`: marca o item que deixou de se
+aplicar por troca do passaporte-base. Ele sai do progresso, do próximo passo e
+dos lembretes (`activeRequirements`), mas **continua visível** numa seção
+própria — um item nunca some calado, e nunca segue se apresentando como
+exigência vigente. O item que volta a valer é restaurado com a marcação que
+tinha, em vez de recriado.
+
+Dois requisitos são o mesmo quando coincidem em
+`template_id`, `group_id` e `country_code` — a mesma chave do índice único. O
+texto exibido nunca entra na comparação: `getCountryName` resolve o nome do país
+no idioma ativo, então comparar título faria uma troca de idioma reescrever a
+checklist. `visa_rule_id` também fica fora da chave: quando ele muda com a chave
+igual, o item é atualizado, nunca recriado.
 
 ## Idiomas
 
@@ -215,7 +364,7 @@ detecção — só por escolha da pessoa.
 
 ## UX
 
-O TripReady é simples, claro, mobile-first, orientado à ação e positivo.
+O Triperi é simples, claro, mobile-first, orientado à ação e positivo.
 
 - Evitar mensagens negativas ou técnicas para o usuário.
 - Toda mensagem deve indicar claramente o próximo passo.
