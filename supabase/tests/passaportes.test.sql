@@ -1,5 +1,5 @@
 -- =============================================================================
--- TripReady — funções de escrita de passaporte
+-- Triperi — funções de escrita de passaporte
 --
 -- Cobre os cenários S5, S11, S12, B4 e B5 do plano: propriedade, recusa do
 -- último passaporte e promoção automática do principal.

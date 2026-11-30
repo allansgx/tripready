@@ -31,10 +31,12 @@ import {
   checkTripLimits,
   MAX_TRIP_COUNTRIES,
   MAX_TRIP_DURATION_DAYS,
+  MAX_TRIPS_PER_USER,
   type TripLimitIssue,
 } from '@/features/trips/domain/trip-limits';
 import { useTripDraft } from '@/features/trips/hooks/use-trip-draft';
 import { t, type MessageKey } from '@/i18n';
+import { isTripLimitReachedError } from '@/services';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
 const LIMIT_MESSAGE_MAX: Partial<Record<TripLimitIssue, number>> = {
@@ -78,16 +80,8 @@ export default function NewTripScreen() {
 
   // Mesmo estado de seleção usado na edição: as regras de país/cidade/nome
   // vivem em um lugar só.
-  const {
-    draft,
-    toggleCountry,
-    toggleCity,
-    addCity,
-    changeName,
-    setRange,
-    setPassport,
-    resolvedName,
-  } = useTripDraft();
+  const { draft, toggleCountry, toggleCity, changeName, setRange, setPassport, resolvedName } =
+    useTripDraft();
   const { primary } = usePassports();
 
   // Derivado, e não um efeito copiando o principal para o rascunho: a escolha
@@ -158,8 +152,14 @@ export default function NewTripScreen() {
         passportCountryCode,
       );
       router.replace({ pathname: '/trip-preparing', params: { tripId: trip.id } });
-    } catch {
-      setNotice(t('trip.new.error.createRetry'));
+    } catch (error) {
+      // O teto da conta é recusado pela policy: aqui ele chega a quem entrou
+      // com a lista de viagens ainda carregando.
+      setNotice(
+        isTripLimitReachedError(error)
+          ? t('trips.limit.message', { max: MAX_TRIPS_PER_USER })
+          : t('trip.new.error.createRetry'),
+      );
       setBusy(false);
     }
   }
@@ -236,7 +236,6 @@ export default function NewTripScreen() {
                 countryCodes={countryCodes}
                 selected={cities}
                 onToggle={toggleCity}
-                onAdd={addCity}
                 onRemoveCountry={removeCountry}
               />
             ) : null}
@@ -272,7 +271,9 @@ export default function NewTripScreen() {
                   // O nome sugerido já vem escrito no campo: tocar seleciona
                   // tudo, para trocá-lo custar uma digitada e não uma apagada.
                   selectTextOnFocus
-                  onSubmitEditing={() => void createTrip()}
+                  // Sem `onSubmitEditing` de propósito: o "done" só fecha o
+                  // teclado. Esta etapa é a conferência, e quem nomeia a viagem
+                  // costuma querer reler o resumo antes de criar.
                 />
 
                 {/*

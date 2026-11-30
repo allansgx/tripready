@@ -4,6 +4,8 @@ import type { MessageKey } from './pt-BR.ts';
 export const messages: Readonly<Record<MessageKey, Message>> = {
   'profile.language.title': 'LANGUAGE',
   'profile.language.system': 'System default',
+  'profile.language.sheetTitle': 'App language',
+  'a11y.language.current': 'App language: {language}',
 
   'common.action.back': 'Back',
   'common.action.close': 'Close',
@@ -14,12 +16,14 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'common.action.clear': 'Clear',
   'common.action.change': 'Change',
   'common.action.retry': 'Try again',
+  'common.action.gotIt': 'Got it',
   'common.search.placeholder': 'Search...',
 
   'a11y.avatar.profilePhoto': 'Profile photo',
   'a11y.textField.showPassword': 'Show password',
   'a11y.textField.hidePassword': 'Hide password',
   'a11y.accordion.sectionProgress': '{title}, {done} of {total} checked',
+  'a11y.codeField.label': 'Verification code',
 
   'date.picker.previousYear': 'Previous year',
   'date.picker.nextYear': 'Next year',
@@ -67,7 +71,7 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'auth.error.invalidEmailFormat': 'Invalid email.',
   'auth.error.invalidPassword': 'Enter a valid password.',
   'auth.error.rateLimited': 'Too many attempts. Wait a few minutes.',
-  'auth.error.tooManyRequests': 'For security, wait 60 seconds before trying again.',
+  'auth.error.tooManyRequests': 'For security, wait a bit before trying again.',
   'auth.error.currentPasswordRequired': 'Enter your current password.',
   'auth.error.currentPasswordInvalid': 'Current password does not match.',
   'auth.error.samePassword': 'The new password must be different from the current one.',
@@ -75,6 +79,7 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'auth.error.callbackFailed': 'Authentication failed: {code}',
   'auth.error.missingAuthUrl': 'Supabase did not return the authentication URL.',
   'auth.error.missingAppleToken': 'Apple did not return the identity token.',
+  'auth.error.invalidOrExpiredCode': 'Incorrect or expired code. Request a new one.',
 
   'auth.password.rule.length': 'At least {min} characters',
   'auth.password.rule.uppercase': 'Uppercase letter',
@@ -112,7 +117,7 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'auth.login.continueWithEmail': 'Sign in with email',
 
   'auth.emailLogin.title': 'Sign in',
-  'auth.emailLogin.subtitle': 'Use the email and password from your TripReady account.',
+  'auth.emailLogin.subtitle': 'Use the email and password from your Triperi account.',
   'auth.emailLogin.error.empty': 'Fill in email and password.',
   'auth.emailLogin.submit': 'Sign in',
   'auth.emailLogin.forgotPassword': 'Forgot my password',
@@ -123,20 +128,39 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'auth.signUp.error.missingName': 'Enter your name.',
   'auth.signUp.error.invalidPassword': 'The password still does not meet all the requirements.',
   'auth.signUp.error.passwordMismatch': 'Passwords do not match.',
-  'auth.signUp.confirmEmail.title': 'Confirm your email',
-  'auth.signUp.confirmEmail.subtitle':
-    'We sent a confirmation link to {email}. Open the link and come back to sign in.',
-  'auth.signUp.confirmEmail.backToLogin': 'Back to sign in',
   'auth.signUp.field.confirmPassword.label': 'Confirm password',
   'auth.signUp.field.confirmPassword.placeholder': 'Repeat the password',
   'auth.signUp.submit': 'Create account',
 
+  'auth.confirmEmail.title': 'Verify your email',
+  'auth.confirmEmail.subtitle':
+    'We sent a {length}-digit code to {email}. Enter it below to confirm your account.',
+  'auth.confirmEmail.error.incomplete': 'Enter the full code.',
+  'auth.confirmEmail.confirm': 'Confirm',
+  'auth.confirmEmail.resendQuestion': "Didn't receive the code?",
+  'auth.confirmEmail.resend': 'Resend',
+  'auth.confirmEmail.resendCountdown': 'Resend in {seconds}s',
+  'auth.confirmEmail.resendSuccess': 'We sent a new code.',
+
   'auth.forgotPassword.title': 'Reset password',
-  'auth.forgotPassword.subtitle': "We'll send a link so you can access your account again.",
+  'auth.forgotPassword.subtitle': "We'll send a code so you can access your account again.",
   'auth.forgotPassword.error.empty': 'Enter the account email.',
-  'auth.forgotPassword.success':
-    'If an account exists with this email, the reset link is already on its way. The link opens the app with your session started.',
-  'auth.forgotPassword.submit': 'Send reset link',
+  'auth.forgotPassword.submit': 'Send code',
+  'auth.forgotPassword.cooldown': 'Wait {seconds}s to send again',
+
+  'auth.resetPassword.code.title': 'Security code',
+  'auth.resetPassword.code.subtitle':
+    'We sent a {length}-digit code to {email}. Enter it to continue the reset.',
+  'auth.resetPassword.code.error.incomplete': 'Enter the full code.',
+  'auth.resetPassword.code.verify': 'Verify',
+  'auth.resetPassword.code.resendQuestion': "Didn't receive the code?",
+  'auth.resetPassword.code.resend': 'Resend',
+  'auth.resetPassword.code.resendCountdown': 'Resend in {seconds}s',
+  'auth.resetPassword.code.resendSuccess': 'We sent a new code.',
+  'auth.resetPassword.newPassword.title': 'New password',
+  'auth.resetPassword.newPassword.subtitle':
+    'Create a strong password with at least {min} characters.',
+  'auth.resetPassword.newPassword.submit': 'Reset password',
 
   'auth.changePassword.title': 'Change password',
   'auth.changePassword.error.missingCurrent': 'Enter your current password.',
@@ -341,11 +365,10 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
 
   'trips.cityStep.none': 'No cities yet',
   'trips.cityStep.emptyCountry': 'Cities to be set for this country.',
-  'trips.cityStep.addPlaceholder': 'Add another city',
-  'trips.cityStep.addPlaceholderEmpty': 'Type a city in this country',
+  'trips.cityStep.noSuggestions':
+    'We have no city suggestions here yet — you can move on without picking any.',
   'a11y.cityStep.openCountry': 'Shows the cities for this country',
   'a11y.cityStep.removeCountry': 'Remove {country} from the itinerary',
-  'a11y.cityStep.addCity': 'Add city',
   'a11y.cityStep.removeCity': 'Remove {city}',
 
   'a11y.celebration.close': 'Close celebration',
@@ -392,6 +415,10 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'trips.list.loadRetryButton': 'Load trips',
   'trips.list.emptyTitle': "You don't have any trips yet",
   'trips.list.emptyText': 'Create your first trip to find out what to check before boarding.',
+
+  'trips.limit.title': 'Trip limit reached',
+  'trips.limit.message':
+    'You already have {max} trips saved. To create a new one, delete a trip you no longer need to follow. We are working to raise this limit.',
 
   'trips.filterEmpty.ongoing.text': 'Once your trip starts, it shows up here.',
   'trips.filterEmpty.ongoing.action': 'View upcoming',
@@ -446,7 +473,7 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'a11y.requirement.check': 'Check {title} as done',
 
   'requirement.affiliateDisclosure':
-    'Some suggestions may earn TripReady a commission, at no extra cost to you.',
+    'Some suggestions may earn Triperi a commission, at no extra cost to you.',
   'requirement.officialReminder': 'Always confirm with official channels before you travel.',
   'requirement.notFound': "This item isn't on your checklist anymore.",
   'requirement.error.loadRetry': 'Your connection dropped. Go back and open the item again.',

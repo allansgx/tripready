@@ -1,5 +1,5 @@
 -- =============================================================================
--- TripReady — isolamento entre contas e o índice único da checklist
+-- Triperi — isolamento entre contas e o índice único da checklist
 --
 -- Cobre S6, S7 e as invariantes B7/B8: item superado e item vigente da mesma
 -- origem convivem, dois vigentes não.

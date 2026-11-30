@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  ScrollView,
+  Image,
   StyleSheet,
   Text,
   View,
@@ -20,8 +19,10 @@ import { NextTripHero } from '@/features/trips/components/next-trip-hero';
 import type { FieldPointer } from '@/features/trips/components/season-field';
 import { SeasonalBackdrop } from '@/features/trips/components/seasonal-backdrop';
 import { TravelTipsCarousel } from '@/features/trips/components/travel-tips-carousel';
+import { showTripLimitDialog } from '@/features/trips/components/trip-limit-dialog';
 import { catalogCache } from '@/features/trips/data/catalog-cache';
 import { resolveRequirementText, tripSeasons } from '@/features/trips/domain/requirement-matching';
+import { hasReachedTripLimit } from '@/features/trips/domain/trip-limits';
 import {
   buildTripSummaries,
   splitTripSections,
@@ -29,7 +30,9 @@ import {
 } from '@/features/trips/domain/trip-summary';
 import { getLocale, t } from '@/i18n';
 import { requirementCatalogService, tripsService, type TripWithRelations } from '@/services';
-import { colors, radius, spacing, typography } from '@/theme/tokens';
+import { colors, spacing, typography } from '@/theme/tokens';
+
+const BRAND_LOGO = require('@/assets/images/splash-icon.png');
 
 /**
  * Título e descrição no idioma ativo, resolvidos por cima do que já veio
@@ -71,6 +74,9 @@ export default function HomeScreen() {
   const router = useRouter();
 
   const [nextTrip, setNextTrip] = useState<TripSummary | null>(null);
+  // O vazio daqui é "nenhuma viagem ativa", e não "nenhuma viagem": dez
+  // concluídas chegam nesta tela com o botão de criar.
+  const [tripCount, setTripCount] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [needsRetry, setNeedsRetry] = useState(false);
 
@@ -93,6 +99,7 @@ export default function HomeScreen() {
     setNeedsRetry(false);
     try {
       const rows = await tripsService.listWithRelations(user.id);
+      setTripCount(rows.length);
       const resolved = await resolveDisplayText(rows);
       // `buildTripSummaries` já ordena por relevância.
       const { active } = splitTripSections(buildTripSummaries(resolved));
@@ -113,6 +120,14 @@ export default function HomeScreen() {
       void load();
     }, [load]),
   );
+
+  function createTrip() {
+    if (hasReachedTripLimit(tripCount)) {
+      showTripLimitDialog();
+      return;
+    }
+    router.push('/trip-new');
+  }
 
   // As estações saem dos destinos: dezembro é inverno em Viena e verão no Rio.
   const seasons = useMemo(
@@ -162,12 +177,7 @@ export default function HomeScreen() {
       />
 
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScrollView
-          contentContainerStyle={[styles.content, showsTrip ? null : styles.centered]}
-          contentInsetAdjustmentBehavior="automatic"
-          bounces={false}
-          alwaysBounceVertical={false}
-          overScrollMode="never">
+        <View style={[styles.content, showsTrip ? null : styles.centered]}>
           {isLoading ? (
             <View style={styles.status}>
               <ActivityIndicator size="large" color={colors.primary} />
@@ -191,9 +201,9 @@ export default function HomeScreen() {
               }
             />
           ) : (
-            <EmptyState onCreate={() => router.push('/trip-new')} />
+            <EmptyState onCreate={createTrip} />
           )}
-        </ScrollView>
+        </View>
       </SafeAreaView>
     </View>
   );
@@ -202,9 +212,7 @@ export default function HomeScreen() {
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
     <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Ionicons name="airplane" size={30} color={colors.primary} />
-      </View>
+      <Image source={BRAND_LOGO} style={styles.emptyLogo} resizeMode="contain" />
       <Text style={styles.emptyTitle}>{t('trips.home.emptyTitle')}</Text>
       <Text style={styles.emptyText}>{t('trips.home.emptyText')}</Text>
       <View style={styles.emptyAction}>
@@ -220,7 +228,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   safe: { flex: 1 },
   content: {
-    flexGrow: 1,
+    flex: 1,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.xxl + spacing.md,
     // A barra de abas do iOS é translúcida e flutua sobre o conteúdo.
@@ -243,13 +251,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
-  emptyIcon: {
+  emptyLogo: {
     width: 72,
     height: 72,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: spacing.sm,
   },
   emptyTitle: {
