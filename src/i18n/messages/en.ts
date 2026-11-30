@@ -2,10 +2,10 @@ import type { Message } from '../message.ts';
 import type { MessageKey } from './pt-BR.ts';
 
 export const messages: Readonly<Record<MessageKey, Message>> = {
-  'profile.language.sheetTitle': 'App language',
-  'a11y.language.current': 'App language: {language}',
   'profile.language.title': 'LANGUAGE',
   'profile.language.system': 'System default',
+  'profile.language.sheetTitle': 'App language',
+  'a11y.language.current': 'App language: {language}',
 
   'common.action.back': 'Back',
   'common.action.close': 'Close',
@@ -365,11 +365,10 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
 
   'trips.cityStep.none': 'No cities yet',
   'trips.cityStep.emptyCountry': 'Cities to be set for this country.',
-  'trips.cityStep.addPlaceholder': 'Add another city',
-  'trips.cityStep.addPlaceholderEmpty': 'Type a city in this country',
+  'trips.cityStep.noSuggestions':
+    'We have no city suggestions here yet — you can move on without picking any.',
   'a11y.cityStep.openCountry': 'Shows the cities for this country',
   'a11y.cityStep.removeCountry': 'Remove {country} from the itinerary',
-  'a11y.cityStep.addCity': 'Add city',
   'a11y.cityStep.removeCity': 'Remove {city}',
 
   'a11y.celebration.close': 'Close celebration',

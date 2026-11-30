@@ -2,10 +2,10 @@ import type { Message } from '../message.ts';
 import type { MessageKey } from './pt-BR.ts';
 
 export const messages: Readonly<Record<MessageKey, Message>> = {
-  'profile.language.sheetTitle': 'Idioma de la app',
-  'a11y.language.current': 'Idioma de la app: {language}',
   'profile.language.title': 'IDIOMA',
   'profile.language.system': 'Predeterminado del dispositivo',
+  'profile.language.sheetTitle': 'Idioma de la app',
+  'a11y.language.current': 'Idioma de la app: {language}',
 
   'common.action.back': 'Volver',
   'common.action.close': 'Cerrar',
@@ -373,11 +373,10 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
 
   'trips.cityStep.none': 'Aún no hay ciudades',
   'trips.cityStep.emptyCountry': 'Ciudades por definir en este país.',
-  'trips.cityStep.addPlaceholder': 'Agregar otra ciudad',
-  'trips.cityStep.addPlaceholderEmpty': 'Escribe una ciudad de este país',
+  'trips.cityStep.noSuggestions':
+    'Todavía no tenemos sugerencias de ciudades por aquí: puedes seguir sin elegir ninguna.',
   'a11y.cityStep.openCountry': 'Muestra las ciudades de este país',
   'a11y.cityStep.removeCountry': 'Quitar {country} del itinerario',
-  'a11y.cityStep.addCity': 'Agregar ciudad',
   'a11y.cityStep.removeCity': 'Quitar {city}',
 
   'a11y.celebration.close': 'Cerrar celebración',

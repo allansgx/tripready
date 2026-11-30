@@ -6,10 +6,10 @@ import type { Message } from '../message.ts';
  * texto faltando em produção.
  */
 export const messages = {
-  'profile.language.sheetTitle': 'Idioma do app',
-  'a11y.language.current': 'Idioma do app: {language}',
   'profile.language.title': 'IDIOMA',
   'profile.language.system': 'Padrão do dispositivo',
+  'profile.language.sheetTitle': 'Idioma do app',
+  'a11y.language.current': 'Idioma do app: {language}',
 
   'common.action.back': 'Voltar',
   'common.action.close': 'Fechar',
@@ -373,11 +373,10 @@ export const messages = {
 
   'trips.cityStep.none': 'Nenhuma cidade ainda',
   'trips.cityStep.emptyCountry': 'Cidades a definir neste país.',
-  'trips.cityStep.addPlaceholder': 'Adicionar outra cidade',
-  'trips.cityStep.addPlaceholderEmpty': 'Digite uma cidade deste país',
+  'trips.cityStep.noSuggestions':
+    'Ainda não temos sugestões de cidades por aqui — dá para seguir sem escolher nenhuma.',
   'a11y.cityStep.openCountry': 'Mostra as cidades deste país',
   'a11y.cityStep.removeCountry': 'Remover {country} do roteiro',
-  'a11y.cityStep.addCity': 'Adicionar cidade',
   'a11y.cityStep.removeCity': 'Remover {city}',
 
   'a11y.celebration.close': 'Fechar comemoração',

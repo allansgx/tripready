@@ -70,7 +70,6 @@ export default function EditTripScreen() {
     isDirty,
     toggleCountry,
     toggleCity,
-    addCity,
     changeName,
     setRange,
     setPassport,
@@ -369,7 +368,6 @@ export default function EditTripScreen() {
                 countryCodes={draft.countryCodes}
                 selected={draft.cities}
                 onToggle={toggleCity}
-                onAdd={addCity}
               />
             </View>
           ) : null}

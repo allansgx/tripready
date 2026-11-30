@@ -92,12 +92,6 @@ export function useTripDraft(initial?: TripDraft) {
     );
   }, []);
 
-  const addCity = useCallback((city: SelectedCity) => {
-    setCities((current) =>
-      current.some((item) => sameCity(item, city)) ? current : [...current, city],
-    );
-  }, []);
-
   const changeName = useCallback((value: string) => {
     setNameEdited(true);
     setTypedName(value);
@@ -126,7 +120,6 @@ export function useTripDraft(initial?: TripDraft) {
     isDirty,
     toggleCountry,
     toggleCity,
-    addCity,
     changeName,
     setRange,
     setPassport,

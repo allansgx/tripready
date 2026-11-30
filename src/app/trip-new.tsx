@@ -80,16 +80,8 @@ export default function NewTripScreen() {
 
   // Mesmo estado de seleção usado na edição: as regras de país/cidade/nome
   // vivem em um lugar só.
-  const {
-    draft,
-    toggleCountry,
-    toggleCity,
-    addCity,
-    changeName,
-    setRange,
-    setPassport,
-    resolvedName,
-  } = useTripDraft();
+  const { draft, toggleCountry, toggleCity, changeName, setRange, setPassport, resolvedName } =
+    useTripDraft();
   const { primary } = usePassports();
 
   // Derivado, e não um efeito copiando o principal para o rascunho: a escolha
@@ -244,7 +236,6 @@ export default function NewTripScreen() {
                 countryCodes={countryCodes}
                 selected={cities}
                 onToggle={toggleCity}
-                onAdd={addCity}
                 onRemoveCountry={removeCountry}
               />
             ) : null}
