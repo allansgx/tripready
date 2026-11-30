@@ -18,13 +18,33 @@ de acordo com o destino, as datas e o passaporte de quem viaja.
 
 </div>
 
-<!--
 ## Telas
 
-| Início | Nova viagem | Checklist | Item |
-| :---: | :---: | :---: | :---: |
-| <img src=".github/screenshots/home.png" width="200" /> | <img src=".github/screenshots/nova-viagem.png" width="200" /> | <img src=".github/screenshots/checklist.png" width="200" /> | <img src=".github/screenshots/item.png" width="200" /> |
--->
+<table>
+  <tr>
+    <td align="center"><img src=".github/screenshots/home-inverno.jpg" width="240" alt="Início de uma viagem no inverno" /></td>
+    <td align="center"><img src=".github/screenshots/home-verao.jpg" width="240" alt="Início de uma viagem no verão, com progresso" /></td>
+    <td align="center"><img src=".github/screenshots/viagens.jpg" width="240" alt="Lista de viagens" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Início</b> — contagem e próximo passo</sub></td>
+    <td align="center"><sub>O fundo acompanha a estação do destino</sub></td>
+    <td align="center"><sub><b>Minhas viagens</b> — status e pendências</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/screenshots/nova-viagem.jpg" width="240" alt="Conferência antes de criar a viagem" /></td>
+    <td align="center"><img src=".github/screenshots/checklist.jpg" width="240" alt="Checklist da viagem por categoria" /></td>
+    <td align="center"><img src=".github/screenshots/item.jpg" width="240" alt="Detalhe de um item obrigatório" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Nova viagem</b> — conferência antes de criar</sub></td>
+    <td align="center"><sub><b>Checklist</b> — por categoria e prioridade</sub></td>
+    <td align="center"><sub><b>Item</b> — o que verificar, em tópicos</sub></td>
+  </tr>
+</table>
+
+<sub>Capturas feitas num iPhone 14, com o app rodando pelo Expo Go. A barra de
+abas é a nativa do iOS.</sub>
 
 ## O problema
 
