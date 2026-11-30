@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -13,8 +13,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { getCountryName } from '@/constants/countries';
-import { useAuth } from '@/features/auth/auth-context';
-import { syncAllTripReminders } from '@/features/notifications/data/reminder-scheduler';
 import { NextTripHero } from '@/features/trips/components/next-trip-hero';
 import type { FieldPointer } from '@/features/trips/components/season-field';
 import { SeasonalBackdrop } from '@/features/trips/components/seasonal-backdrop';
@@ -28,8 +26,9 @@ import {
   splitTripSections,
   type TripSummary,
 } from '@/features/trips/domain/trip-summary';
-import { getLocale, t } from '@/i18n';
-import { requirementCatalogService, tripsService, type TripWithRelations } from '@/services';
+import { useTrips } from '@/features/trips/hooks/use-trips';
+import { t, useLocale, type Locale } from '@/i18n';
+import { requirementCatalogService, type TripWithRelations } from '@/services';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 const BRAND_LOGO = require('@/assets/images/splash-icon.png');
@@ -39,12 +38,14 @@ const BRAND_LOGO = require('@/assets/images/splash-icon.png');
  * gravado (sempre pt-BR). Falha de rede com cache frio não derruba a tela: os
  * itens continuam com o texto gravado, em pt-BR (§8.3/§12 do plano de i18n).
  */
-async function resolveDisplayText(rows: TripWithRelations[]): Promise<TripWithRelations[]> {
+async function resolveDisplayText(
+  rows: TripWithRelations[],
+  locale: Locale,
+): Promise<TripWithRelations[]> {
   const allRequirements = rows.flatMap((row) => row.trip_requirements ?? []);
   if (allRequirements.length === 0) return rows;
 
   try {
-    const locale = getLocale();
     const visaRuleIds = allRequirements.flatMap((item) =>
       item.visa_rule_id ? [item.visa_rule_id] : [],
     );
@@ -70,15 +71,22 @@ async function resolveDisplayText(rows: TripWithRelations[]): Promise<TripWithRe
 
 /** Início: a próxima viagem e o ambiente dela. A lista fica na aba Viagens. */
 export default function HomeScreen() {
-  const { user } = useAuth();
   const router = useRouter();
+  const locale = useLocale();
+  const {
+    rows,
+    isLoading: isLoadingTrips,
+    hasLoadError: needsRetry,
+    refreshIfStale,
+    reload,
+  } = useTrips();
 
-  const [nextTrip, setNextTrip] = useState<TripSummary | null>(null);
+  // `undefined` enquanto o texto da primeira leitura não foi resolvido.
+  const [nextTrip, setNextTrip] = useState<TripSummary | null | undefined>(undefined);
+  const isLoading = isLoadingTrips || nextTrip === undefined;
   // O vazio daqui é "nenhuma viagem ativa", e não "nenhuma viagem": dez
   // concluídas chegam nesta tela com o botão de criar.
-  const [tripCount, setTripCount] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [needsRetry, setNeedsRetry] = useState(false);
+  const tripCount = isLoadingTrips || needsRetry ? null : rows.length;
 
   // `SharedValue` porque quem lê é o worklet da simulação, na UI thread.
   const pointer = useSharedValue<FieldPointer>({ x: 0, y: 0, active: false });
@@ -94,31 +102,26 @@ export default function HomeScreen() {
     });
   }
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    setNeedsRetry(false);
-    try {
-      const rows = await tripsService.listWithRelations(user.id);
-      setTripCount(rows.length);
-      const resolved = await resolveDisplayText(rows);
-      // `buildTripSummaries` já ordena por relevância.
-      const { active } = splitTripSections(buildTripSummaries(resolved));
-      setNextTrip(active[0] ?? null);
+  useEffect(() => {
+    if (isLoadingTrips) return;
 
-      // Sem espera e sem `catch` visível: falha de agendamento não pode
-      // atrapalhar a tela, e a próxima abertura reconcilia de novo.
-      void syncAllTripReminders(rows).catch(() => {});
-    } catch {
-      setNeedsRetry(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+    let active = true;
+    void resolveDisplayText(rows, locale).then((resolved) => {
+      if (!active) return;
+      // `buildTripSummaries` já ordena por relevância.
+      const sections = splitTripSections(buildTripSummaries(resolved));
+      setNextTrip(sections.active[0] ?? null);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [rows, locale, isLoadingTrips]);
 
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      refreshIfStale();
+    }, [refreshIfStale]),
   );
 
   function createTrip() {
@@ -186,11 +189,7 @@ export default function HomeScreen() {
           ) : needsRetry ? (
             <View style={styles.status}>
               <Text style={styles.hint}>{t('trips.error.loadRetry')}</Text>
-              <Button
-                label={t('trips.home.loadRetryButton')}
-                onPress={() => void load()}
-                variant="ghost"
-              />
+              <Button label={t('trips.home.loadRetryButton')} onPress={reload} variant="ghost" />
             </View>
           ) : nextTrip ? (
             <NextTripHero

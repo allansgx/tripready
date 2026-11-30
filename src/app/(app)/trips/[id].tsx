@@ -36,6 +36,7 @@ import {
 import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
 import { catalogCache } from '@/features/trips/data/catalog-cache';
+import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
   categoryLabel,
@@ -245,6 +246,7 @@ export default function TripChecklistScreen() {
           try {
             // A cascata do banco remove países, cidades e requisitos junto.
             await tripsService.remove(id);
+            markTripsStale();
             await cancelTripReminders(id).catch(() => {});
             router.replace('/trips');
           } catch {
@@ -491,6 +493,7 @@ export default function TripChecklistScreen() {
 
     try {
       await tripRequirementsService.setCompleted(requirement.id, next);
+      markTripsStale();
 
       // Aqui, e não só ao voltar para a lista: marcar o último obrigatório
       // cancela o lembrete de pendência no ato.
