@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,7 @@ import { PassportsSection } from '@/features/passports/passports-section';
 import { chooseLocale, getDeviceLocale, t, useLocaleChoice, type Locale } from '@/i18n';
 import { LANGUAGE_NAMES, SUPPORTED_LOCALES } from '@/i18n/locales';
 import { profilesService } from '@/services';
-import { colors, spacing, typography } from '@/theme/tokens';
+import { colors, radius, shadow, spacing, typography } from '@/theme/tokens';
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
@@ -117,34 +117,95 @@ export default function ProfileScreen() {
 function LanguageSection() {
   const { user } = useAuth();
   const choice = useLocaleChoice();
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   function select(next: Locale | null) {
+    setIsPickerOpen(false);
     if (next === choice) return;
 
     chooseLocale(next);
     if (user) void profilesService.setLocale(user.id, next).catch(() => {});
   }
 
+  const current = choice ? LANGUAGE_NAMES[choice] : t('profile.language.system');
+
   return (
     <View>
       <SectionLabel>{t('profile.language.title')}</SectionLabel>
       <Card>
-        {SUPPORTED_LOCALES.map((locale) => (
-          <ListRow
-            key={locale}
-            label={LANGUAGE_NAMES[locale]}
-            selected={choice === locale}
-            onPress={() => select(locale)}
-          />
-        ))}
         <ListRow
-          label={t('profile.language.system')}
-          description={LANGUAGE_NAMES[getDeviceLocale()]}
-          selected={choice === null}
-          onPress={() => select(null)}
+          label={current}
+          description={choice === null ? LANGUAGE_NAMES[getDeviceLocale()] : undefined}
+          icon={<Ionicons name="language-outline" size={18} color={colors.primary} />}
+          accessibilityLabel={t('a11y.language.current', { language: current })}
+          onPress={() => setIsPickerOpen(true)}
         />
       </Card>
+
+      <LanguagePicker
+        visible={isPickerOpen}
+        selected={choice}
+        onSelect={select}
+        onClose={() => setIsPickerOpen(false)}
+      />
     </View>
+  );
+}
+
+function LanguagePicker({
+  visible,
+  selected,
+  onSelect,
+  onClose,
+}: {
+  visible: boolean;
+  selected: Locale | null;
+  onSelect: (locale: Locale | null) => void;
+  onClose: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      onRequestClose={onClose}>
+      <View style={styles.pickerRoot}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.action.close')}
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}>
+          <View style={styles.pickerBackdrop} />
+        </Pressable>
+
+        <View
+          accessibilityViewIsModal
+          style={[styles.pickerSheet, { paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
+          <View style={styles.pickerHandle} />
+          <Text style={styles.pickerTitle}>{t('profile.language.sheetTitle')}</Text>
+
+          <Card>
+            {SUPPORTED_LOCALES.map((locale) => (
+              <ListRow
+                key={locale}
+                label={LANGUAGE_NAMES[locale]}
+                selected={selected === locale}
+                onPress={() => onSelect(locale)}
+              />
+            ))}
+            <ListRow
+              label={t('profile.language.system')}
+              description={LANGUAGE_NAMES[getDeviceLocale()]}
+              selected={selected === null}
+              onPress={() => onSelect(null)}
+            />
+          </Card>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -160,6 +221,35 @@ const styles = StyleSheet.create({
   version: {
     ...typography.caption,
     color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  pickerRoot: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  pickerBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(17, 17, 20, 0.45)',
+  },
+  pickerSheet: {
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    paddingTop: spacing.sm,
+    paddingHorizontal: spacing.xl - spacing.xs,
+    gap: spacing.md,
+    ...shadow.card,
+  },
+  pickerHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.progressTrack,
+    alignSelf: 'center',
+  },
+  pickerTitle: {
+    ...typography.bodyStrong,
+    color: colors.text,
     textAlign: 'center',
   },
 });

@@ -2,6 +2,8 @@ import type { Message } from '../message.ts';
 import type { MessageKey } from './pt-BR.ts';
 
 export const messages: Readonly<Record<MessageKey, Message>> = {
+  'profile.language.sheetTitle': 'App language',
+  'a11y.language.current': 'App language: {language}',
   'profile.language.title': 'LANGUAGE',
   'profile.language.system': 'System default',
 

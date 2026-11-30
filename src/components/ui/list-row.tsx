@@ -7,6 +7,8 @@ import { colors, radius, spacing, typography } from '@/theme/tokens';
 type ListRowProps = {
   label: string;
   description?: string;
+  /** Quando o rótulo sozinho não diz o que a linha é, como num valor escolhido. */
+  accessibilityLabel?: string;
   /** Ícone à esquerda, dentro do quadrado arredondado. */
   icon?: ReactNode;
   /** Cor de fundo do quadrado do ícone. */
@@ -29,6 +31,7 @@ type ListRowProps = {
 export function ListRow({
   label,
   description,
+  accessibilityLabel,
   icon,
   iconBackground = colors.primarySoft,
   right,
@@ -55,6 +58,7 @@ export function ListRow({
   return (
     <Pressable
       accessibilityRole={selected !== undefined ? 'radio' : onPress ? 'button' : undefined}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !interactive && Boolean(onPress), checked: selected }}
       onPress={interactive ? onPress : undefined}
       style={({ pressed }) => [

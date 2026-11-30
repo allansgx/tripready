@@ -6,6 +6,8 @@ import type { Message } from '../message.ts';
  * texto faltando em produção.
  */
 export const messages = {
+  'profile.language.sheetTitle': 'Idioma do app',
+  'a11y.language.current': 'Idioma do app: {language}',
   'profile.language.title': 'IDIOMA',
   'profile.language.system': 'Padrão do dispositivo',
 
