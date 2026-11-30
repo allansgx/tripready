@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { hasReminderPermission } from '@/features/notifications/data/reminder-permission';
@@ -37,7 +38,7 @@ async function ensureAndroidChannel(): Promise<void> {
 
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
     name: t('reminder.channelName'),
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: AndroidImportance.DEFAULT,
   });
 }
 

@@ -6,8 +6,8 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
+  type TextInputInstance,
 } from 'react-native';
 
 import { CountryFlag } from '@/components/ui/country-flag';
@@ -44,7 +44,7 @@ export function CountryPickerList({
   header,
 }: CountryPickerListProps) {
   const [query, setQuery] = useState('');
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const listRef = useRef<FlatList<DestinationMatch>>(null);
 
   const results = useMemo<DestinationMatch[]>(

@@ -1,6 +1,5 @@
 import { FunctionsFetchError, FunctionsHttpError, isAuthApiError } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { getQueryParams } from 'expo-auth-session/build/QueryParams';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
@@ -29,9 +28,25 @@ export class AuthCancelledError extends Error {
 // `code` do PKCE só pode ser trocado uma vez.
 const exchangedCodes = new Set<string>();
 
+// O PKCE devolve o `code` na query; o fluxo implícito, os tokens no fragmento.
+function readCallbackParams(input: string) {
+  const url = new URL(input, 'https://callback.invalid');
+  const params: Record<string, string> = {};
+
+  url.searchParams.forEach((value, key) => {
+    params[key] = value;
+  });
+  new URLSearchParams(url.hash.replace(/^#/, '')).forEach((value, key) => {
+    params[key] = value;
+  });
+
+  const { errorCode = null, ...rest } = params;
+  return { errorCode, params: rest };
+}
+
 /** Cria a sessão a partir da URL de redirect do provedor. */
 export async function createSessionFromUrl(url: string) {
-  const { params, errorCode } = getQueryParams(url);
+  const { params, errorCode } = readCallbackParams(url);
 
   if (errorCode) {
     throw new AuthUiError('auth.error.callbackFailed', { code: errorCode });

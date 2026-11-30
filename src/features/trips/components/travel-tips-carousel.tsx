@@ -7,6 +7,7 @@ import {
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type ScrollViewInstance,
 } from 'react-native';
 
 import { SectionLabel } from '@/components/ui/section-label';
@@ -29,7 +30,7 @@ export function TravelTipsCarousel() {
   const [index, setIndex] = useState(0);
   const [autoAdvances, setAutoAdvances] = useState(true);
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const cardWidth = width - spacing.xl * 2;
   const step = cardWidth + spacing.md;

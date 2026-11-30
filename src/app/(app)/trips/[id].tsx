@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -168,7 +169,7 @@ export default function TripChecklistScreen() {
 
   // Rolagem até a seção recém-aberta. As posições vêm do `onLayout` de cada
   // cartão, medidas dentro da lista; o alvo espera a medida chegar atualizada.
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const listTopRef = useRef(0);
   const sectionTopsRef = useRef(new Map<RequirementCategory, number>());
   const scrollTargetRef = useRef<RequirementCategory | null>(null);
