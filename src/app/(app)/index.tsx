@@ -7,6 +7,7 @@ import {
   Text,
   View,
   type GestureResponderEvent,
+  type ViewInstance,
 } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -93,7 +94,7 @@ export default function HomeScreen() {
 
   // Onde a tela começa na janela: o toque chega em coordenadas da janela e as
   // partículas vivem em coordenadas da tela.
-  const screenRef = useRef<View>(null);
+  const screenRef = useRef<ViewInstance>(null);
   const origin = useRef({ x: 0, y: 0 });
 
   function measureOrigin() {

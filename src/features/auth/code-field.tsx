@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { t } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
@@ -26,7 +26,7 @@ export function CodeField({
   autoFocus,
   onSubmitEditing,
 }: CodeFieldProps) {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
 
   const digits = Array.from({ length }, (_, index) => value[index] ?? '');

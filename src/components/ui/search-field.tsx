@@ -1,6 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { Ref } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputInstance,
+  type TextInputProps,
+} from 'react-native';
 
 import { t } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
@@ -11,7 +17,7 @@ type SearchFieldProps = Omit<TextInputProps, 'style'> & {
    * Referência ao input, para quem usa o campo poder devolver o foco. No React
    * 19 `ref` é uma prop comum, então segue no spread junto com o resto.
    */
-  ref?: Ref<TextInput>;
+  ref?: Ref<TextInputInstance>;
 };
 
 /** Campo de busca com lupa, no padrão da referência. */

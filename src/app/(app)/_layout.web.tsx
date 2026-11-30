@@ -1,9 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router/js-tabs';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ColorValue } from 'react-native';
 
 import { t } from '@/i18n';
 import { colors } from '@/theme/tokens';
+
+// O `ColorValue` do React Native admite `null` e número, e o ícone só aceita
+// string; as cores desta barra vêm dos tokens, sempre como string.
+function iconColor(color: ColorValue): string | undefined {
+  return typeof color === 'string' ? color : undefined;
+}
 
 /**
  * Navegação inferior na web: o `NativeTabs` vira uma pílula no topo, sem
@@ -33,7 +39,11 @@ export default function AppWebLayout() {
         options={{
           title: t('tabs.home'),
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'home' : 'home-outline'}
+              size={size}
+              color={iconColor(color)}
+            />
           ),
         }}
       />
@@ -43,7 +53,11 @@ export default function AppWebLayout() {
         options={{
           title: t('tabs.trips'),
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons name={focused ? 'airplane' : 'airplane-outline'} size={size} color={color} />
+            <Ionicons
+              name={focused ? 'airplane' : 'airplane-outline'}
+              size={size}
+              color={iconColor(color)}
+            />
           ),
         }}
       />
@@ -56,7 +70,7 @@ export default function AppWebLayout() {
             <Ionicons
               name={focused ? 'person-circle' : 'person-circle-outline'}
               size={size}
-              color={color}
+              color={iconColor(color)}
             />
           ),
         }}
