@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "tripready",
-    "slug": "tripready",
+    "name": "Triperi",
+    "slug": "triperi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tripready",
+    "scheme": "triperi",
     "userInterfaceStyle": "automatic",
     "ios": {
       "usesAppleSignIn": true,
-      "bundleIdentifier": "com.tripready.app"
+      "bundleIdentifier": "com.triperi.app"
     },
     "android": {
-      "package": "com.tripready.app",
+      "package": "com.triperi.app",
       "adaptiveIcon": {
         "backgroundColor": "#6C4EE3",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

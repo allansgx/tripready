@@ -115,7 +115,7 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'auth.login.continueWithEmail': 'Sign in with email',
 
   'auth.emailLogin.title': 'Sign in',
-  'auth.emailLogin.subtitle': 'Use the email and password from your TripReady account.',
+  'auth.emailLogin.subtitle': 'Use the email and password from your Triperi account.',
   'auth.emailLogin.error.empty': 'Fill in email and password.',
   'auth.emailLogin.submit': 'Sign in',
   'auth.emailLogin.forgotPassword': 'Forgot my password',
@@ -472,7 +472,7 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'a11y.requirement.check': 'Check {title} as done',
 
   'requirement.affiliateDisclosure':
-    'Some suggestions may earn TripReady a commission, at no extra cost to you.',
+    'Some suggestions may earn Triperi a commission, at no extra cost to you.',
   'requirement.officialReminder': 'Always confirm with official channels before you travel.',
   'requirement.notFound': "This item isn't on your checklist anymore.",
   'requirement.error.loadRetry': 'Your connection dropped. Go back and open the item again.',

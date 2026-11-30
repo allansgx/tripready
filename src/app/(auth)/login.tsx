@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '@/components/ui/card';
 import { ListRow } from '@/components/ui/list-row';
 import { SectionLabel } from '@/components/ui/section-label';
+import { APP_NAME } from '@/constants/app-name';
 import { useAuth } from '@/features/auth/auth-context';
 import { getRedirectDiagnostics } from '@/features/auth/auth-redirect';
 import { LegalConsentNotice } from '@/features/legal/components/legal-consent-notice';
@@ -38,7 +39,7 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled">
         <View style={styles.brand}>
           <Image source={BRAND_LOGO} style={styles.logo} resizeMode="contain" />
-          <Text style={styles.title}>TripReady</Text>
+          <Text style={styles.title}>{APP_NAME}</Text>
           <Text style={styles.subtitle}>{t('auth.login.tagline')}</Text>
         </View>
 

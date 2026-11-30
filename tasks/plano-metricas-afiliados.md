@@ -279,7 +279,7 @@ então o timer não precisa de limpeza.
 
 ## 8. Política de Privacidade
 
-A política afirma hoje, na seção "O que o TripReady não coleta", que o
+A política afirma hoje, na seção "O que o Triperi não coleta", que o
 aplicativo "não usa ferramentas de análise de uso, rastreamento ou publicidade"
 e promete que, se isso mudar, o texto será atualizado **antes** de a mudança
 entrar no ar. Registrar cliques contradiz a frase, então a atualização é
@@ -288,11 +288,11 @@ pré-requisito da entrega, não acerto posterior.
 O texto novo descreve o evento específico e reserva a palavra "rastreamento"
 para o que o app nega fazer:
 
-> O TripReady registra alguns eventos relacionados ao uso de funcionalidades do
+> O Triperi registra alguns eventos relacionados ao uso de funcionalidades do
 > aplicativo, como cliques em links de parceiros, exclusivamente para medir o
 > uso dessas recomendações e acompanhar o desempenho dos links afiliados.
 
-> O TripReady não realiza rastreamento do seu comportamento fora do aplicativo,
+> O Triperi não realiza rastreamento do seu comportamento fora do aplicativo,
 > não utiliza seus dados para publicidade comportamental e não cria perfis de
 > publicidade.
 

@@ -1,4 +1,4 @@
-# TripReady — Development Guidelines
+# Triperi — Development Guidelines
 
 ## Expo HAS CHANGED
 
@@ -364,7 +364,7 @@ detecção — só por escolha da pessoa.
 
 ## UX
 
-O TripReady é simples, claro, mobile-first, orientado à ação e positivo.
+O Triperi é simples, claro, mobile-first, orientado à ação e positivo.
 
 - Evitar mensagens negativas ou técnicas para o usuário.
 - Toda mensagem deve indicar claramente o próximo passo.

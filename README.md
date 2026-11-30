@@ -1,4 +1,4 @@
-# TripReady
+# Triperi
 
 App mobile (React Native + Expo + TypeScript) para organizar o que é preciso
 antes de viajar. Backend: Supabase (Auth + PostgreSQL com RLS). Não há backend
@@ -69,7 +69,7 @@ functions:check`)
 7. Em **Supabase → Authentication → URL Configuration → Redirect URLs**,
    adicione:
 
-   - `tripready://auth/callback` (development/production build)
+   - `triperi://auth/callback` (development/production build)
    - `exp://**` (Expo Go — o IP/porta do dev server muda a cada máquina/rede,
      por isso o curinga; opcionalmente use a URL exata mostrada na tela de
      login em modo dev)

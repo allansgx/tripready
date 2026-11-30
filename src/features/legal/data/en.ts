@@ -17,20 +17,20 @@ export const privacyPolicy: TranslatedLegalDocument = {
   blocks: [
     {
       kind: 'paragraph',
-      text: 'TripReady helps you organize what you need to prepare before traveling. To build a checklist that makes sense for your trip, the app needs to know very little about you — and this policy explains exactly what, why, and what you can do about it.',
+      text: 'Triperi helps you organize what you need to prepare before traveling. To build a checklist that makes sense for your trip, the app needs to know very little about you — and this policy explains exactly what, why, and what you can do about it.',
     },
 
     { kind: 'heading', text: '1. Who is responsible for your data' },
     {
       kind: 'paragraph',
-      text: `TripReady is offered by **${LEGAL_IDENTITY.companyName}**, registered under CNPJ number ${LEGAL_IDENTITY.cnpj}, which acts as the controller of the personal data processed in the app.`,
+      text: `Triperi is offered by **${LEGAL_IDENTITY.companyName}**, registered under CNPJ number ${LEGAL_IDENTITY.cnpj}, which acts as the controller of the personal data processed in the app.`,
     },
     {
       kind: 'paragraph',
       text: `For any privacy-related matter, including exercising your rights, the contact channel is **${LEGAL_IDENTITY.contactEmail}**.`,
     },
 
-    { kind: 'heading', text: '2. What data TripReady processes' },
+    { kind: 'heading', text: '2. What data Triperi processes' },
     { kind: 'subheading', text: 'Your account data' },
     {
       kind: 'list',
@@ -54,7 +54,7 @@ export const privacyPolicy: TranslatedLegalDocument = {
     { kind: 'subheading', text: 'Use of partner recommendations' },
     {
       kind: 'paragraph',
-      text: 'TripReady logs some events related to the use of app features, such as clicks on partner links, exclusively to measure the use of these recommendations and track the performance of affiliate links.',
+      text: 'Triperi logs some events related to the use of app features, such as clicks on partner links, exclusively to measure the use of these recommendations and track the performance of affiliate links.',
     },
     {
       kind: 'paragraph',
@@ -63,9 +63,9 @@ export const privacyPolicy: TranslatedLegalDocument = {
     { kind: 'subheading', text: 'Data stored on your device' },
     {
       kind: 'paragraph',
-      text: 'So you do not have to sign in again every time you open the app, TripReady keeps your session credentials on the device itself. They are not sent to anyone and disappear when you sign out.',
+      text: 'So you do not have to sign in again every time you open the app, Triperi keeps your session credentials on the device itself. They are not sent to anyone and disappear when you sign out.',
     },
-    { kind: 'subheading', text: 'What TripReady does not collect' },
+    { kind: 'subheading', text: 'What Triperi does not collect' },
     {
       kind: 'paragraph',
       text: 'This is worth spelling out, because it is a product choice, not an oversight. The app **does not collect**:',
@@ -88,18 +88,18 @@ export const privacyPolicy: TranslatedLegalDocument = {
     },
     {
       kind: 'paragraph',
-      text: 'TripReady **does not track your behavior outside the app, does not use your data for behavioral advertising, and does not build advertising profiles.** Inside the app, the only usage record is the one described above, about partner recommendations. If this ever changes, this policy will be updated **before** the change goes live.',
+      text: 'Triperi **does not track your behavior outside the app, does not use your data for behavioral advertising, and does not build advertising profiles.** Inside the app, the only usage record is the one described above, about partner recommendations. If this ever changes, this policy will be updated **before** the change goes live.',
     },
     {
       kind: 'paragraph',
       text: 'About the passport country: it indicates which document you use to travel and is what lets us know which entry rules apply to you. It is treated as common personal data.',
     },
 
-    { kind: 'heading', text: '3. How TripReady obtains this data' },
+    { kind: 'heading', text: '3. How Triperi obtains this data' },
     {
       kind: 'list',
       items: [
-        "**When you sign in with Google or Apple.** Authentication happens in your device's browser or in the system's own screen, and TripReady never has access to your password for these services. We only receive your name, email address, and, in Google's case, your photo. If you choose to hide your email when signing in with Apple, we receive the relay address Apple creates for you.",
+        "**When you sign in with Google or Apple.** Authentication happens in your device's browser or in the system's own screen, and Triperi never has access to your password for these services. We only receive your name, email address, and, in Google's case, your photo. If you choose to hide your email when signing in with Apple, we receive the relay address Apple creates for you.",
         '**When you create an account with email and password.** In this case we send a message to the address provided, with a confirmation link, to make sure the email is really yours. The account is activated when you confirm it.',
         '**When you use the app.** You are the one who chooses the passport country, creates trips, and checks off checklist items.',
         '**When the app builds your checklist.** The items are generated from the passport you chose for that trip, the destinations, and the period.',
@@ -120,7 +120,7 @@ export const privacyPolicy: TranslatedLegalDocument = {
     },
     {
       kind: 'paragraph',
-      text: 'These uses are necessary to provide the service you requested when you created your account. **TripReady does not use your data for advertising, to build behavioral profiles, or for any purpose other than the ones described here.**',
+      text: 'These uses are necessary to provide the service you requested when you created your account. **Triperi does not use your data for advertising, to build behavioral profiles, or for any purpose other than the ones described here.**',
     },
 
     { kind: 'heading', text: '5. How long the data is kept' },
@@ -148,17 +148,17 @@ export const privacyPolicy: TranslatedLegalDocument = {
     { kind: 'heading', text: '6. Where the data is stored' },
     {
       kind: 'paragraph',
-      text: "The information in your account and your trips is kept on servers operated by **Supabase**, located in the **United States**. TripReady's emails are sent through **Resend**, which also processes that data in the United States. This means there is an international transfer of your personal data.",
+      text: "The information in your account and your trips is kept on servers operated by **Supabase**, located in the **United States**. Triperi's emails are sent through **Resend**, which also processes that data in the United States. This means there is an international transfer of your personal data.",
     },
     {
       kind: 'paragraph',
-      text: 'The company responsible for TripReady remains the controller of this information and is accountable for it, regardless of where it is stored.',
+      text: 'The company responsible for Triperi remains the controller of this information and is accountable for it, regardless of where it is stored.',
     },
 
     { kind: 'heading', text: '7. Who the data is shared with' },
     {
       kind: 'paragraph',
-      text: '**TripReady does not sell your personal data and does not share it with commercial partners.**',
+      text: '**Triperi does not sell your personal data and does not share it with commercial partners.**',
     },
     {
       kind: 'paragraph',
@@ -167,9 +167,9 @@ export const privacyPolicy: TranslatedLegalDocument = {
     {
       kind: 'list',
       items: [
-        "**Supabase** — stores the information and handles authentication, acting as a processor on TripReady's behalf.",
-        "**Resend** — sends the sign-up confirmation and password reset messages on TripReady's behalf, always triggered by an action you took in the app.",
-        "**Google** and **Apple** — only when you choose to sign in through them. In that case, the provider knows you authenticated with TripReady because you authorized it. When the app displays your Google photo, it is loaded directly from Google's servers.",
+        "**Supabase** — stores the information and handles authentication, acting as a processor on Triperi's behalf.",
+        "**Resend** — sends the sign-up confirmation and password reset messages on Triperi's behalf, always triggered by an action you took in the app.",
+        "**Google** and **Apple** — only when you choose to sign in through them. In that case, the provider knows you authenticated with Triperi because you authorized it. When the app displays your Google photo, it is loaded directly from Google's servers.",
         "**App Store and Google Play** — distribute the app, under each store's policies.",
       ],
     },
@@ -192,15 +192,15 @@ export const privacyPolicy: TranslatedLegalDocument = {
     },
     {
       kind: 'paragraph',
-      text: 'Some of these suggestions are **affiliate links**, which means TripReady may receive a commission if you purchase through them, **at no additional cost to you**. This commission does not influence what the checklist says you need to check: the requirement comes from the official source, and the suggestion is only where to resolve it.',
+      text: 'Some of these suggestions are **affiliate links**, which means Triperi may receive a commission if you purchase through them, **at no additional cost to you**. This commission does not influence what the checklist says you need to check: the requirement comes from the official source, and the suggestion is only where to resolve it.',
     },
     {
       kind: 'paragraph',
-      text: "In all cases, the link opens in your device's browser and **TripReady does not send any of your data to these sites**. What they see is what any visit to a page reveals, such as your IP address. From the moment you leave the app, each site's own privacy policy applies.",
+      text: "In all cases, the link opens in your device's browser and **Triperi does not send any of your data to these sites**. What they see is what any visit to a page reveals, such as your IP address. From the moment you leave the app, each site's own privacy policy applies.",
     },
     {
       kind: 'paragraph',
-      text: 'The count of how many people tapped each suggestion is done by TripReady itself, to know which recommendations are useful. It stays with us and is not sent to the partner.',
+      text: 'The count of how many people tapped each suggestion is done by Triperi itself, to know which recommendations are useful. It stays with us and is not sent to the partner.',
     },
     {
       kind: 'paragraph',
@@ -210,7 +210,7 @@ export const privacyPolicy: TranslatedLegalDocument = {
     { kind: 'heading', text: '9. Security' },
     {
       kind: 'paragraph',
-      text: 'TripReady treats the protection of your data as part of the product, not as an implementation detail:',
+      text: 'Triperi treats the protection of your data as part of the product, not as an implementation detail:',
     },
     {
       kind: 'list',
@@ -261,13 +261,13 @@ export const privacyPolicy: TranslatedLegalDocument = {
     { kind: 'heading', text: '12. Use by minors' },
     {
       kind: 'paragraph',
-      text: 'TripReady is intended for people **16 years of age or older** and is not directed at children. We do not knowingly collect data from anyone below that age. If we identify a registration under these conditions, or if a guardian notifies us through the contact channel, the account and the associated data will be removed.',
+      text: 'Triperi is intended for people **16 years of age or older** and is not directed at children. We do not knowingly collect data from anyone below that age. If we identify a registration under these conditions, or if a guardian notifies us through the contact channel, the account and the associated data will be removed.',
     },
 
     { kind: 'heading', text: '13. Changes to this policy' },
     {
       kind: 'paragraph',
-      text: `TripReady keeps evolving, and this policy evolves along with it. When there is a change, the date at the top of the document is updated, and the current version is always available at ${LEGAL_IDENTITY.website} and here, under **Profile → Legal → Privacy Policy**.`,
+      text: `Triperi keeps evolving, and this policy evolves along with it. When there is a change, the date at the top of the document is updated, and the current version is always available at ${LEGAL_IDENTITY.website} and here, under **Profile → Legal → Privacy Policy**.`,
     },
     {
       kind: 'paragraph',
@@ -294,17 +294,17 @@ export const termsOfUse: TranslatedLegalDocument = {
   blocks: [
     {
       kind: 'paragraph',
-      text: 'These terms explain what TripReady does, what it does not do, and what is expected from each side. By creating an account and using the app, you agree to what is stated here.',
+      text: 'These terms explain what Triperi does, what it does not do, and what is expected from each side. By creating an account and using the app, you agree to what is stated here.',
     },
 
-    { kind: 'heading', text: '1. What TripReady is' },
+    { kind: 'heading', text: '1. What Triperi is' },
     {
       kind: 'paragraph',
-      text: 'TripReady is a trip organization app. It gathers, in a checklist, what you need to check before traveling, based on the passport you chose for that trip, the destinations, and the period — and shows, whenever available, the link to the official source of each requirement.',
+      text: 'Triperi is a trip organization app. It gathers, in a checklist, what you need to check before traveling, based on the passport you chose for that trip, the destinations, and the period — and shows, whenever available, the link to the official source of each requirement.',
     },
     {
       kind: 'paragraph',
-      text: '**What TripReady is not**, and this is important to make clear:',
+      text: '**What Triperi is not**, and this is important to make clear:',
     },
     {
       kind: 'list',
@@ -349,7 +349,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     },
 
     { kind: 'heading', text: '3. Your responsibility' },
-    { kind: 'paragraph', text: 'By using TripReady, you agree to:' },
+    { kind: 'paragraph', text: 'By using Triperi, you agree to:' },
     {
       kind: 'list',
       items: [
@@ -360,7 +360,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     },
     {
       kind: 'paragraph',
-      text: 'Marking all items as checked means that **you** have checked them. It is not an approval by TripReady, nor a guarantee that nothing else will be required.',
+      text: 'Marking all items as checked means that **you** have checked them. It is not an approval by Triperi, nor a guarantee that nothing else will be required.',
     },
 
     { kind: 'heading', text: '4. How current the information is' },
@@ -370,7 +370,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     },
     {
       kind: 'paragraph',
-      text: 'TripReady does not promise that all content is updated in real time, and that is why it insists, on every item, that you confirm through official channels.',
+      text: 'Triperi does not promise that all content is updated in real time, and that is why it insists, on every item, that you confirm through official channels.',
     },
 
     { kind: 'heading', text: '5. Travel and immigration requirements' },
@@ -390,23 +390,23 @@ export const termsOfUse: TranslatedLegalDocument = {
     },
     {
       kind: 'paragraph',
-      text: '**Should there be any divergence between what TripReady presents and what the official source states, the official source prevails.**',
+      text: '**Should there be any divergence between what Triperi presents and what the official source states, the official source prevails.**',
     },
 
     { kind: 'heading', text: '7. Third-party links and services' },
     {
       kind: 'paragraph',
-      text: "The app includes links to third-party sites, which open in your device's browser. These services are not operated by TripReady.",
+      text: "The app includes links to third-party sites, which open in your device's browser. These services are not operated by Triperi.",
     },
     {
       kind: 'paragraph',
-      text: 'Purchasing, payment, coverage, support, cancellation, and any resulting obligation are a direct relationship between you and the company chosen, under its own terms. TripReady does not control the availability, content, or price of these sites.',
+      text: 'Purchasing, payment, coverage, support, cancellation, and any resulting obligation are a direct relationship between you and the company chosen, under its own terms. Triperi does not control the availability, content, or price of these sites.',
     },
 
     { kind: 'heading', text: '8. Commercial suggestions and affiliate links' },
     {
       kind: 'paragraph',
-      text: 'Some checklist items include suggestions of where to resolve that requirement, such as travel insurance or eSIM. Some of these links are affiliate links: **TripReady may receive a commission if you purchase through them, at no additional cost to you.** This is how the app sustains itself, and the notice appears on the screen itself whenever there is a suggestion of this kind.',
+      text: 'Some checklist items include suggestions of where to resolve that requirement, such as travel insurance or eSIM. Some of these links are affiliate links: **Triperi may receive a commission if you purchase through them, at no additional cost to you.** This is how the app sustains itself, and the notice appears on the screen itself whenever there is a suggestion of this kind.',
     },
     { kind: 'paragraph', text: 'Three commitments about this:' },
     {
@@ -421,7 +421,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     { kind: 'heading', text: '9. Your account' },
     {
       kind: 'paragraph',
-      text: 'To use TripReady you need to create an account, and by doing so you agree to:',
+      text: 'To use Triperi you need to create an account, and by doing so you agree to:',
     },
     {
       kind: 'list',
@@ -436,7 +436,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     { kind: 'heading', text: '10. Limitation of liability' },
     {
       kind: 'paragraph',
-      text: `TripReady is offered as a tool to support trip organization, not as a guarantee of outcome. To the maximum extent permitted by applicable law, **${LEGAL_IDENTITY.companyName} is not liable for**:`,
+      text: `Triperi is offered as a tool to support trip organization, not as a guarantee of outcome. To the maximum extent permitted by applicable law, **${LEGAL_IDENTITY.companyName} is not liable for**:`,
     },
     {
       kind: 'list',
@@ -464,7 +464,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     },
 
     { kind: 'heading', text: '12. Acceptable use' },
-    { kind: 'paragraph', text: 'By using TripReady, you agree not to:' },
+    { kind: 'paragraph', text: 'By using Triperi, you agree not to:' },
     {
       kind: 'list',
       items: [
@@ -479,7 +479,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     { kind: 'heading', text: '13. Intellectual property' },
     {
       kind: 'paragraph',
-      text: `The TripReady brand, the interface, the item texts, the catalog's organization, and the software belong to **${LEGAL_IDENTITY.companyName}**. The content of official sources belongs to whoever publishes it.`,
+      text: `The Triperi brand, the interface, the item texts, the catalog's organization, and the software belong to **${LEGAL_IDENTITY.companyName}**. The content of official sources belongs to whoever publishes it.`,
     },
     {
       kind: 'paragraph',
@@ -495,7 +495,7 @@ export const termsOfUse: TranslatedLegalDocument = {
     { kind: 'heading', text: '15. Changes to these terms' },
     {
       kind: 'paragraph',
-      text: `These terms may be updated to keep up with the app's evolution. When that happens, the date at the top is updated and the current version is always available at ${LEGAL_IDENTITY.website} and inside the app. Material changes will be communicated before they take effect, and continuing to use TripReady afterward means agreeing to the new version.`,
+      text: `These terms may be updated to keep up with the app's evolution. When that happens, the date at the top is updated and the current version is always available at ${LEGAL_IDENTITY.website} and inside the app. Material changes will be communicated before they take effect, and continuing to use Triperi afterward means agreeing to the new version.`,
     },
 
     { kind: 'heading', text: '16. Governing law and venue' },

@@ -12,9 +12,8 @@ zerar.
 
 ## 1. Bloqueado pelo domínio
 
-Nada aqui anda enquanto não houver domínio próprio — e o domínio depende de
-fechar o nome do app, que segue indefinido (TripReady e as variações testadas
-já têm apps publicados com esses nomes).
+Nada aqui anda enquanto não houver domínio próprio. O nome já está decidido —
+**Triperi** — e o que falta é comprar o domínio.
 
 **A restrição que isso impõe hoje:** o remetente é o sandbox do Resend
 (`onboarding@resend.dev`), que **só entrega para o e-mail da própria conta do
@@ -24,7 +23,7 @@ travado até aqui.
 
 | #   | O que fazer                                                                                | Onde                                               |
 | --- | ------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| 1.1 | Decidir o nome e comprar o domínio                                                         | —                                                  |
+| 1.1 | Comprar o domínio do Triperi                                                               | —                                                  |
 | 1.2 | Verificar o domínio no Resend: SPF, DKIM e DMARC em `p=none`, com e-mail de teste entregue | painel do Resend                                   |
 | 1.3 | Trocar o remetente do sandbox para o domínio real                                          | Supabase → Auth → SMTP (um campo só)               |
 | 1.4 | Preencher os seis marcadores de `LEGAL_IDENTITY`                                           | [identity.ts](src/features/legal/data/identity.ts) |

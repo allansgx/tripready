@@ -120,7 +120,7 @@ export const messages = {
   'auth.login.continueWithEmail': 'Entrar com e-mail',
 
   'auth.emailLogin.title': 'Entrar',
-  'auth.emailLogin.subtitle': 'Use o e-mail e a senha da sua conta TripReady.',
+  'auth.emailLogin.subtitle': 'Use o e-mail e a senha da sua conta Triperi.',
   'auth.emailLogin.error.empty': 'Preencha e-mail e senha.',
   'auth.emailLogin.submit': 'Entrar',
   'auth.emailLogin.forgotPassword': 'Esqueci minha senha',
@@ -480,7 +480,7 @@ export const messages = {
   'a11y.requirement.check': 'Marcar {title} como verificado',
 
   'requirement.affiliateDisclosure':
-    'Algumas indicações podem gerar comissão para o TripReady, sem custo adicional para você.',
+    'Algumas indicações podem gerar comissão para o Triperi, sem custo adicional para você.',
   'requirement.officialReminder': 'Confirme sempre nos canais oficiais antes de viajar.',
   'requirement.notFound': 'Este item não está mais na sua checklist.',
   'requirement.error.loadRetry': 'Sua conexão oscilou. Volte e abra o item de novo.',

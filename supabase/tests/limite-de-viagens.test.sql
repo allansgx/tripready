@@ -1,5 +1,5 @@
 -- =============================================================================
--- TripReady — o teto de 10 viagens por conta
+-- Triperi — o teto de 10 viagens por conta
 --
 -- A tela avisa antes de abrir o fluxo de criação; aqui é a outra margem, a que
 -- vale mesmo com a lista do app desatualizada.

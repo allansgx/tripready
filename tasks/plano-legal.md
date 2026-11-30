@@ -48,7 +48,7 @@ caminhos — Perfil → Legal, tela de login e tela de cadastro.
 Sobre a idade: 16 anos é cláusula contratual, **não** classificação de loja. O
 app não tem conteúdo adulto e a classificação segue na faixa baixa. No
 questionário da App Store, atenção à pergunta sobre acesso irrestrito à web: o
-TripReady abre um conjunto curado de links no navegador do sistema e não embute
+Triperi abre um conjunto curado de links no navegador do sistema e não embute
 navegador, então **não** é acesso irrestrito.
 
 ## 3. Bloqueiam a publicação — quatro valores
@@ -210,7 +210,7 @@ Política publicada** — divergência é motivo de rejeição.
 | Países e cidades               | Escolhidos pela pessoa                     | Banco                                        | Gerar a checklist e casar as regras de visto    | Ninguém                              |
 | Itens da checklist             | Catálogo ou criados pela pessoa            | Banco                                        | A checklist e o progresso                       | Ninguém                              |
 | IP e user agent                | Inerente a qualquer requisição             | Logs da infraestrutura                       | Operação e segurança                            | Supabase (operador)                  |
-| IP ao abrir um link            | Inerente à navegação                       | No servidor do terceiro                      | Nada, do lado do TripReady                      | O site aberto                        |
+| IP ao abrir um link            | Inerente à navegação                       | No servidor do terceiro                      | Nada, do lado do Triperi                        | O site aberto                        |
 
 **Não é coletado**, e vale declarar: número, validade ou imagem do passaporte;
 dados biométricos; saúde; religião; opinião política; orientação sexual;
@@ -221,7 +221,7 @@ Não há analytics, crash reporting nem rastreamento de qualquer tipo.
 exclusão e e-mail transacional), Google e Apple (só quando o login social é
 escolhido) e as próprias lojas.
 
-A App Store exige que um app com login ofereça exclusão de conta — o TripReady
+A App Store exige que um app com login ofereça exclusão de conta — o Triperi
 **já cumpre**, em Perfil → Excluir conta.
 
 ## 9. Ordem para publicar
@@ -258,7 +258,7 @@ Nutrition Labels (App Store) e Data safety (Google Play) saem da §8. Precisam
 ficar **coerentes com a Política publicada** — divergência entre formulário e
 documento é motivo de rejeição, e é o erro mais comum nessa etapa.
 
-Pontos que o TripReady responde bem e vale não errar por distração:
+Pontos que o Triperi responde bem e vale não errar por distração:
 
 - **Nenhum rastreamento.** Sem analytics, sem identificador de publicidade, sem
   SDK de terceiro coletando nada. Nos dois formulários isso é "não".
@@ -269,7 +269,7 @@ Pontos que o TripReady responde bem e vale não errar por distração:
 ### 10.3 Já atendido, sem ação necessária
 
 - **Sign in with Apple**: a App Store o exige quando o app oferece login social
-  de terceiros; o TripReady oferece Google **e** Apple.
+  de terceiros; o Triperi oferece Google **e** Apple.
 - **Política acessível dentro do app**, e não apenas na ficha da loja.
 - **Classificação etária**: nada de conteúdo adulto. Ver §2 sobre a pergunta de
   acesso irrestrito à web, que é onde um app inocente costuma se prejudicar.

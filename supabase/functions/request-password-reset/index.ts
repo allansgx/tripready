@@ -1,5 +1,5 @@
 // =============================================================================
-// TripReady — recuperação de senha, com filtro de conta só-OAuth
+// Triperi — recuperação de senha, com filtro de conta só-OAuth
 //
 // Decisão registrada na seção "Autenticação" do AGENTS.md: o `/recover`
 // nativo do Supabase manda o código de recuperação para qualquer conta com

@@ -1,5 +1,5 @@
 // =============================================================================
-// TripReady — exclusão permanente da conta
+// Triperi — exclusão permanente da conta
 //
 // `auth.users` não é exposta pelo PostgREST e não pode ser apagada pelo role
 // `authenticated`. Apagar a linha é uma operação privilegiada, e este é o único

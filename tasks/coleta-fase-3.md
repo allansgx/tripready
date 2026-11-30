@@ -221,7 +221,7 @@ O que as fontes dizem:
 
 ### 3.1 Por que isso não vira regra de país
 
-O TripReady modela **para onde** a pessoa vai. Não modela de onde ela parte, por
+O Triperi modela **para onde** a pessoa vai. Não modela de onde ela parte, por
 onde conecta, em que ordem visita os destinos, nem onde esteve nos seis dias
 anteriores. Um template `country` + `required` de "certificado de febre amarela"
 para Singapura estaria certo para quem embarca no Brasil e errado para quem

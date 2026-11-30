@@ -14,7 +14,7 @@ export const devServerHost = Constants.expoConfig?.hostUri ?? null;
  * o allow list do Supabase precisar de `exp://**` além das URLs fixas.
  */
 export const authRedirectUri = AuthSession.makeRedirectUri({
-  scheme: 'tripready',
+  scheme: 'triperi',
   path: 'auth/callback',
 });
 

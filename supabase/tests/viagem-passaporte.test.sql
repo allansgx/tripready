@@ -1,5 +1,5 @@
 -- =============================================================================
--- TripReady — o passaporte da viagem
+-- Triperi — o passaporte da viagem
 --
 -- O primeiro teste é o que sustenta a decisão de não haver chave estrangeira
 -- entre `trips` e `passports`: excluir um passaporte do perfil **não escreve em
