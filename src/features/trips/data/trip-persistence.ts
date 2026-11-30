@@ -11,6 +11,7 @@ import {
   type ResolvedRequirement,
 } from '@/features/trips/domain/requirement-matching';
 import { todayISO } from '@/features/trips/domain/trip-status';
+import { markTripsStale } from '@/features/trips/data/trips-store';
 import type { TripDraft } from '@/features/trips/hooks/use-trip-draft';
 import {
   DataAccessError,
@@ -104,6 +105,7 @@ export async function changeTripPassport(input: {
     updates: diff.toUpdate,
     inserts: diff.toInsert,
   });
+  markTripsStale();
 
   return describePassportChange(diff);
 }
@@ -125,8 +127,12 @@ export async function createTripWithDestinations(
 
   // Países antes das cidades: a chave estrangeira composta de `trip_cities`
   // aponta para (trip_id, country_code) em `trip_countries`.
-  await tripDestinationsService.addCountries(trip.id, draft.countryCodes);
-  await tripDestinationsService.addCities(trip.id, draft.cities);
+  try {
+    await tripDestinationsService.addCountries(trip.id, draft.countryCodes);
+    await tripDestinationsService.addCities(trip.id, draft.cities);
+  } finally {
+    markTripsStale();
+  }
 
   return trip;
 }
@@ -148,57 +154,61 @@ export async function updateTripWithDestinations(
   baseline: TripEditBaseline,
   passportCountryCode: string | null,
 ): Promise<void> {
-  await tripsService.update(tripId, {
-    name,
-    startDate: draft.range.start,
-    endDate: draft.range.end,
-  });
+  try {
+    await tripsService.update(tripId, {
+      name,
+      startDate: draft.range.start,
+      endDate: draft.range.end,
+    });
 
-  const desiredCountries = draft.countryCodes.map((code) => code.toUpperCase());
-  const currentCountries = baseline.countryCodes.map((code) => code.toUpperCase());
+    const desiredCountries = draft.countryCodes.map((code) => code.toUpperCase());
+    const currentCountries = baseline.countryCodes.map((code) => code.toUpperCase());
 
-  const removedCountries = currentCountries.filter((code) => !desiredCountries.includes(code));
-  const addedCountries = desiredCountries.filter((code) => !currentCountries.includes(code));
+    const removedCountries = currentCountries.filter((code) => !desiredCountries.includes(code));
+    const addedCountries = desiredCountries.filter((code) => !currentCountries.includes(code));
 
-  // Remover primeiro: a cascata limpa cidades e requisitos dos países que saíram.
-  await tripDestinationsService.removeCountriesByCode(tripId, removedCountries);
-  await tripDestinationsService.addCountries(tripId, addedCountries);
+    // Remover primeiro: a cascata limpa cidades e requisitos dos países que saíram.
+    await tripDestinationsService.removeCountriesByCode(tripId, removedCountries);
+    await tripDestinationsService.addCountries(tripId, addedCountries);
 
-  // Cidades de países removidos já saíram pela cascata.
-  const survivingCities = baseline.cities.filter((city) =>
-    desiredCountries.includes(city.country_code),
-  );
+    // Cidades de países removidos já saíram pela cascata.
+    const survivingCities = baseline.cities.filter((city) =>
+      desiredCountries.includes(city.country_code),
+    );
 
-  const removedCityIds = survivingCities
-    .filter((city) => !draft.cities.some((selected) => sameCity(selected, city)))
-    .map((city) => city.id);
+    const removedCityIds = survivingCities
+      .filter((city) => !draft.cities.some((selected) => sameCity(selected, city)))
+      .map((city) => city.id);
 
-  const addedCities = draft.cities.filter(
-    (selected) => !survivingCities.some((city) => sameCity(selected, city)),
-  );
+    const addedCities = draft.cities.filter(
+      (selected) => !survivingCities.some((city) => sameCity(selected, city)),
+    );
 
-  await tripDestinationsService.removeCitiesByIds(removedCityIds);
-  await tripDestinationsService.addCities(tripId, addedCities);
+    await tripDestinationsService.removeCitiesByIds(removedCityIds);
+    await tripDestinationsService.addCities(tripId, addedCities);
 
-  // A checklist vem depois dos destinos: um requisito de país só pode ser
-  // gravado quando o país já está na viagem.
-  const desired = await resolveChecklist({
-    tripId,
-    countryCodes: desiredCountries,
-    startDate: draft.range.start,
-    endDate: draft.range.end,
-    passportCountryCode,
-  });
+    // A checklist vem depois dos destinos: um requisito de país só pode ser
+    // gravado quando o país já está na viagem.
+    const desired = await resolveChecklist({
+      tripId,
+      countryCodes: desiredCountries,
+      startDate: draft.range.start,
+      endDate: draft.range.end,
+      passportCountryCode,
+    });
 
-  const current: ExistingRequirement[] = baseline.requirements.map((requirement) => ({
-    id: requirement.id,
-    template_id: requirement.template_id,
-    group_id: requirement.group_id,
-    country_code: requirement.country_code,
-    completed: requirement.completed,
-  }));
+    const current: ExistingRequirement[] = baseline.requirements.map((requirement) => ({
+      id: requirement.id,
+      template_id: requirement.template_id,
+      group_id: requirement.group_id,
+      country_code: requirement.country_code,
+      completed: requirement.completed,
+    }));
 
-  const { toInsert, toRemoveIds } = diffTripRequirements(current, desired);
+    const { toInsert, toRemoveIds } = diffTripRequirements(current, desired);
 
-  await tripRequirementsService.applyDiff(toRemoveIds, toInsert);
+    await tripRequirementsService.applyDiff(toRemoveIds, toInsert);
+  } finally {
+    markTripsStale();
+  }
 }

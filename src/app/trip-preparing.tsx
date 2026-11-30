@@ -11,6 +11,7 @@ import {
   CHECKLIST_CATEGORIES,
 } from '@/features/trips/data/checklist-catalog';
 import { resolveChecklist } from '@/features/trips/data/trip-persistence';
+import { markTripsStale } from '@/features/trips/data/trips-store';
 import { t } from '@/i18n';
 import { tripRequirementsService, tripsService } from '@/services';
 import { colors, spacing, typography } from '@/theme/tokens';
@@ -76,6 +77,7 @@ export default function TripPreparingScreen() {
           await tripRequirementsService.createMany(
             checklist.filter((item) => item.category === category),
           );
+          markTripsStale();
           insertedRef.current = index + 1;
           setDoneCount(index + 1);
           await delay(STEP_DELAY);

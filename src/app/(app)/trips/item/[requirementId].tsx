@@ -10,6 +10,7 @@ import { CountryFlag } from '@/components/ui/country-flag';
 import { SectionLabel } from '@/components/ui/section-label';
 import { getCountryName } from '@/constants/countries';
 import { catalogCache } from '@/features/trips/data/catalog-cache';
+import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
   categoryLabel,
@@ -174,6 +175,7 @@ export default function RequirementDetailScreen() {
 
     try {
       await tripRequirementsService.setCompleted(requirement.id, next);
+      markTripsStale();
       setRequirement({ ...requirement, completed: next });
       if (next) goBack();
     } catch {

@@ -13,8 +13,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/features/auth/auth-context';
-import { syncAllTripReminders } from '@/features/notifications/data/reminder-scheduler';
 import { TripCard } from '@/features/trips/components/trip-card';
 import { TripFilterBar } from '@/features/trips/components/trip-filter-bar';
 import { showTripLimitDialog } from '@/features/trips/components/trip-limit-dialog';
@@ -23,10 +21,9 @@ import {
   buildTripSummaries,
   filterTripSummaries,
   type TripFilter,
-  type TripSummary,
 } from '@/features/trips/domain/trip-summary';
+import { useTrips } from '@/features/trips/hooks/use-trips';
 import { t } from '@/i18n';
-import { tripsService } from '@/services';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
 const BRAND_LOGO = require('@/assets/images/splash-icon.png');
@@ -36,37 +33,17 @@ const BRAND_LOGO = require('@/assets/images/splash-icon.png');
  * rápidos no topo no lugar de cabeçalhos de seção.
  */
 export default function TripsScreen() {
-  const { user } = useAuth();
   const router = useRouter();
-
-  const [summaries, setSummaries] = useState<TripSummary[]>([]);
+  const { rows, isLoading, hasLoadError: needsRetry, refreshIfStale, reload } = useTrips();
   const [filter, setFilter] = useState<TripFilter>('all');
-  const [isLoading, setIsLoading] = useState(true);
-  const [needsRetry, setNeedsRetry] = useState(false);
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    setNeedsRetry(false);
-    try {
-      const rows = await tripsService.listWithRelations(user.id);
-      setSummaries(buildTripSummaries(rows));
-
-      // Reconciliação completa: é aqui que lembrete de viagem excluída some.
-      void syncAllTripReminders(rows).catch(() => {});
-    } catch {
-      setNeedsRetry(true);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
-
-  // Recarrega ao voltar da criação da viagem ou da checklist.
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      refreshIfStale();
+    }, [refreshIfStale]),
   );
 
+  const summaries = buildTripSummaries(rows);
   const visible = filterTripSummaries(summaries, filter);
   const isReady = !isLoading && !needsRetry;
 
@@ -109,11 +86,7 @@ export default function TripsScreen() {
         ) : needsRetry ? (
           <View style={styles.centered}>
             <Text style={styles.hint}>{t('trips.error.loadRetry')}</Text>
-            <Button
-              label={t('trips.list.loadRetryButton')}
-              onPress={() => void load()}
-              variant="ghost"
-            />
+            <Button label={t('trips.list.loadRetryButton')} onPress={reload} variant="ghost" />
           </View>
         ) : summaries.length === 0 ? (
           <EmptyState onCreate={createTrip} />
