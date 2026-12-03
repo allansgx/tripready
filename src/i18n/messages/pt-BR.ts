@@ -626,6 +626,8 @@ export const messages = {
     other: 'Você tem {count} itens recomendados para dar uma olhada.',
   },
   'reminder.eve.genericBody': 'Faça uma última revisão da sua checklist antes de viajar.',
+  'reminder.pending.review':
+    'As informações de entrada da sua viagem mudaram. Revise a checklist antes de viajar.',
   'reminder.channelName': 'Lembretes de viagem',
 
   'reminder.optIn.title': 'Quer receber lembretes desta viagem?',

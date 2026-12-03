@@ -626,6 +626,8 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
     other: 'Tienes {count} elementos recomendados para revisar.',
   },
   'reminder.eve.genericBody': 'Haz una última revisión de tu lista antes de viajar.',
+  'reminder.pending.review':
+    'La información de entrada de tu viaje cambió. Revisa tu lista antes de viajar.',
   'reminder.channelName': 'Recordatorios de viaje',
 
   'reminder.optIn.title': '¿Quieres recibir recordatorios de este viaje?',

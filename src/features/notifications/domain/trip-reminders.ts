@@ -25,7 +25,8 @@ export type ReminderTrip = {
  * há nada específico a citar — a véspera ainda mostra o lembrete, só que com a
  * mensagem genérica de revisão. A tela resolve `t('reminder.pending.' + kind, ...)`.
  */
-export type ReminderPending = { kind: 'required' | 'recommended'; count: number } | null;
+export type ReminderPending =
+  { kind: 'required' | 'recommended'; count: number } | { kind: 'review' } | null;
 
 export type TripReminder = {
   /** `${tripId}:${kind}` — é o que torna a duplicata impossível. */
@@ -60,7 +61,7 @@ type ReminderMarker = {
   kind: ReminderKind;
   daysBefore: number;
   /** `undefined` quando não há pendência que justifique o lembrete. */
-  build: (progress: TripProgress) => ReminderPending | undefined;
+  build: (progress: TripProgress, reviewPending: boolean) => ReminderPending | undefined;
 };
 
 /** Pendentes que contam para o progresso e não são obrigatórios. */
@@ -88,8 +89,13 @@ const MARKERS: readonly ReminderMarker[] = [
   {
     kind: 'eve',
     daysBefore: 1,
-    build: (progress) =>
-      progress.requiredPending > 0 ? { kind: 'required', count: progress.requiredPending } : null,
+    // Checklist desatualizada pesa mais que o que falta nela: é o que manda conferir de novo.
+    build: (progress, reviewPending) => {
+      if (reviewPending) return { kind: 'review' };
+      return progress.requiredPending > 0
+        ? { kind: 'required', count: progress.requiredPending }
+        : null;
+    },
   },
 ];
 
@@ -116,6 +122,7 @@ export function getTripNotificationCandidates(
   trip: ReminderTrip,
   requirements: readonly ProgressItem[],
   now: Date = new Date(),
+  options: { reviewPending?: boolean } = {},
 ): TripReminder[] {
   if (!trip.start_date) return [];
   if (getTripStatus(trip, todayISO(now)) !== 'upcoming') return [];
@@ -127,7 +134,7 @@ export function getTripNotificationCandidates(
     const fireAt = markerDate(trip.start_date, marker.daysBefore);
     if (!fireAt || fireAt.getTime() <= now.getTime()) continue;
 
-    const pending = marker.build(progress);
+    const pending = marker.build(progress, options.reviewPending ?? false);
     if (pending === undefined) continue;
 
     reminders.push({
@@ -136,7 +143,7 @@ export function getTripNotificationCandidates(
       kind: marker.kind,
       fireAt,
       pending,
-      signature: `${fireAt.toISOString()}|${marker.kind}|${pending?.kind ?? 'none'}|${pending?.count ?? 0}`,
+      signature: `${fireAt.toISOString()}|${marker.kind}|${pending?.kind ?? 'none'}|${pending && 'count' in pending ? pending.count : 0}`,
     });
   }
 

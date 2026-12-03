@@ -124,7 +124,7 @@ export async function loadTrips(userId: string): Promise<void> {
     void tripsCache.write(userId, rows, savedAt);
 
     // Reconciliação completa: é aqui que lembrete de viagem excluída some.
-    void syncAllTripReminders(rows).catch(() => {});
+    void syncAllTripReminders(rows, reviewIds(userId)).catch(() => {});
     void reviewTrips(userId, rows, request);
   } catch {
     await hydration;
@@ -137,6 +137,11 @@ export async function loadTrips(userId: string): Promise<void> {
     }
     publish({ userId, status: 'failed' });
   }
+}
+
+function reviewIds(userId: string): Set<string> {
+  if (snapshot?.status !== 'ready' || snapshot.userId !== userId) return new Set();
+  return new Set(Object.keys(snapshot.reviews));
 }
 
 function setReview(userId: string, tripId: string, review: RuleReview | null): void {
@@ -165,11 +170,18 @@ async function reviewTrips(
       reviewed.delete(key);
     }
   }
+
+  // A véspera passa a citar a revisão pendente.
+  if (request === latestRequest) {
+    void syncAllTripReminders(rows, reviewIds(userId)).catch(() => {});
+  }
 }
 
 /** Depois de aplicar a revisão: o aviso sai sem esperar a próxima carga. */
 export function clearRuleReview(tripId: string): void {
-  if (snapshot?.status === 'ready') setReview(snapshot.userId, tripId, null);
+  if (snapshot?.status !== 'ready') return;
+  setReview(snapshot.userId, tripId, null);
+  void syncAllTripReminders(snapshot.rows, reviewIds(snapshot.userId)).catch(() => {});
 }
 
 export function refreshTripsIfStale(userId: string): void {

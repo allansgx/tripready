@@ -616,6 +616,8 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
     other: 'You have {count} recommended items to check out.',
   },
   'reminder.eve.genericBody': 'Do one last review of your checklist before you travel.',
+  'reminder.pending.review':
+    'The entry information for your trip changed. Review your checklist before you go.',
   'reminder.channelName': 'Trip reminders',
 
   'reminder.optIn.title': 'Want reminders for this trip?',

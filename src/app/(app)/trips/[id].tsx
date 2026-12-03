@@ -384,7 +384,7 @@ export default function TripChecklistScreen() {
     setOptInBusy(true);
     try {
       if (await requestReminderPermission()) {
-        await syncTripReminders(reminderTrip, activeRequirements(requirements));
+        await syncTripReminders(reminderTrip, activeRequirements(requirements), review !== null);
       }
     } catch {
       // Nada a dizer: o app funciona igual sem lembrete.
@@ -520,7 +520,9 @@ export default function TripChecklistScreen() {
 
       // Aqui, e não só ao voltar para a lista: marcar o último obrigatório
       // cancela o lembrete de pendência no ato.
-      void syncTripReminders(reminderTrip, activeRequirements(updated)).catch(() => {});
+      void syncTripReminders(reminderTrip, activeRequirements(updated), review !== null).catch(
+        () => {},
+      );
     } catch {
       commitRequirements(
         requirementsRef.current.map((item) =>
