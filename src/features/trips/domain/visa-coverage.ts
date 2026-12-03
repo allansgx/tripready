@@ -5,14 +5,8 @@ export type CoverageRequirement = {
 };
 
 /**
- * Destinos da viagem que não têm regra de visto conferida.
- *
- * Devolve códigos, nunca texto: quem decide como dizer é a apresentação.
- *
- * O país do passaporte principal fica de fora — ninguém passa por imigração ao
- * voltar para casa —, e por isso uma viagem doméstica não produz nenhum destino
- * aqui. Sem passaporte principal a lista volta vazia: sem saber de onde a pessoa
- * viaja, não há como afirmar que falta regra.
+ * Destinos sem regra de visto conferida, como códigos. O país do passaporte principal fica de
+ * fora, e sem passaporte principal a lista é vazia: sem origem não há como afirmar que falta regra.
  */
 export function destinationsWithoutVerifiedRule(
   countryCodes: readonly string[],

@@ -3,12 +3,9 @@
 import { getTripStatus, todayISO } from './trip-status.ts';
 
 /**
- * O vínculo entre a viagem e o passaporte que ela usa. Nunca armazenado: sai da
- * comparação entre o código gravado na viagem e os passaportes que o perfil tem
- * agora, do mesmo jeito que o status da viagem sai das datas.
- *
- * Isso é o que permite excluir um passaporte sem escrever uma linha em `trips`:
- * a viagem não aponta para o cadastro, ela guarda o país.
+ * O vínculo entre a viagem e o passaporte que ela usa, nunca armazenado: sai da comparação
+ * entre o código gravado na viagem e os passaportes atuais do perfil. Por isso excluir um
+ * passaporte não escreve em `trips`.
  */
 export type PassportLink = 'none' | 'linked' | 'detached';
 

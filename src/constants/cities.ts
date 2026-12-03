@@ -7,11 +7,9 @@ import { CITY_NAME_OVERRIDES as OVERRIDES_ES } from '../i18n/cities/es.ts';
 import type { Locale } from '../i18n/locales.ts';
 
 /**
- * Sugestões de cidades por país — um atalho, não um limite: a tela aceita
- * qualquer cidade digitada. Cada lista vai da mais visitada para a menos, em
- * pt-BR; `getCitySuggestions` aplica a exceção do idioma ativo por cima,
- * preservando a ordem. O nome escolhido nesta lista é o que grava em
- * `trip_cities.city_name`, e o que já está gravado nunca muda de idioma.
+ * Sugestões de cidades por país, da mais visitada para a menos, em pt-BR: um atalho, não um
+ * limite. O nome escolhido é o que grava em `trip_cities.city_name` e nunca muda de idioma;
+ * `getCitySuggestions` aplica a exceção do idioma ativo só na lista.
  */
 export const CITY_SUGGESTIONS: Record<string, readonly string[]> = {
   AE: ['Dubai', 'Abu Dhabi', 'Sharjah'],

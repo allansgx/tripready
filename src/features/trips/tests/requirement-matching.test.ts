@@ -289,13 +289,8 @@ test('a validade é avaliada na data da viagem, não na de hoje', () => {
   assert.deepEqual(resolve(catalog, trip({ startDate: '2026-10-01' })), []);
 });
 
-// =============================================================================
-// Viagem doméstica e viagem internacional
-//
-// A natureza da viagem não está no banco: sai da comparação entre os destinos e
-// o passaporte principal. Estes casos exercitam a derivação e o efeito dela na
-// checklist — quem voa de Recife a São Paulo não precisa de passaporte.
-// =============================================================================
+// A natureza da viagem sai da comparação entre os destinos e o passaporte principal: quem voa
+// de Recife a São Paulo não precisa de passaporte.
 
 test('a viagem é doméstica só quando todo destino é o país do passaporte', () => {
   assert.equal(isDomesticTrip(['BR'], 'BR'), true);

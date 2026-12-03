@@ -1,8 +1,6 @@
 /**
- * Exceções ao nome-base de `CITY_SUGGESTIONS` (que é a lista pt-BR): só as
- * cidades cujo nome em inglês difere do português. A maioria das ~375
- * sugestões é igual nos três idiomas (Paris, Dubai, Bali) e não entra aqui —
- * ver a explicação do trade-off em `constants/cities.ts`.
+ * Exceções ao nome-base de `CITY_SUGGESTIONS` (pt-BR): só as cidades cujo nome em inglês
+ * difere. O resto é igual nos três idiomas e não entra aqui.
  */
 export const CITY_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // DE

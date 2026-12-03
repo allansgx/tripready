@@ -1,8 +1,5 @@
 /**
- * O nome da marca, como ele aparece para quem usa. Fica fora de `t()` porque
- * não se traduz: é o mesmo nos três idiomas.
- *
- * Não derivar chave de armazenamento nem `scheme` de deep link daqui — uma
- * troca de nome apagaria o dado local de todo mundo, em silêncio.
+ * O nome da marca, igual nos três idiomas e por isso fora de `t()`.
+ * Não derivar chave de armazenamento nem `scheme` daqui: trocar o nome apagaria o dado local.
  */
 export const APP_NAME = 'Triperi';

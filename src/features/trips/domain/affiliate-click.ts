@@ -1,10 +1,8 @@
 import type { AffiliateClickInsert, RequirementOffer } from '@/types/models';
 
 /**
- * Monta o evento de clique em uma recomendação de parceiro.
- *
- * `user_id` e `clicked_at` ficam de fora de propósito: os dois são preenchidos
- * pelo banco, um por `auth.uid()` e outro pelo relógio do servidor.
+ * Monta o evento de clique em uma recomendação de parceiro. `user_id` e `clicked_at` ficam de
+ * fora: o banco os preenche com `auth.uid()` e o relógio do servidor.
  */
 export function buildAffiliateClick(
   offer: RequirementOffer,

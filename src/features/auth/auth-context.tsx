@@ -22,10 +22,8 @@ type AuthContextValue = {
   /** `true` durante um login em andamento. */
   isSigningIn: boolean;
   /**
-   * `true` a partir do momento em que o código de recuperação cria sessão, até
-   * a senha nova ser definida. Enquanto isso, nenhum grupo protegido pode
-   * assumir essa sessão — é o que impede o app de pular direto para dentro
-   * antes da pessoa trocar a senha.
+   * `true` do momento em que o código de recuperação cria sessão até a senha nova ser definida.
+   * Nesse intervalo nenhum grupo protegido pode assumir a sessão.
    */
   isRecovering: boolean;
   error: string | null;
@@ -92,10 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void (async () => {
       const restored = await authService.getSession().catch(() => null);
 
-      // A sessão guardada é só o que o aparelho lembra. Sem confirmar com o
-      // servidor, uma conta excluída em outro lugar segue entrando: as consultas
-      // voltam vazias como as de quem acabou de chegar, e o app manda para o
-      // onboarding em vez do login.
+      // A sessão guardada é só o que o aparelho lembra: sem confirmar com o servidor, uma conta
+      // excluída em outro lugar seguiria entrando e cairia no onboarding em vez do login.
       if (restored && !(await authService.isSessionAlive())) {
         await authService.signOutLocal();
         if (active) setSession(null);

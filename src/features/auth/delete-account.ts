@@ -1,9 +1,6 @@
 /**
- * Regras da exclusão da conta. Quem fala com o servidor é `auth-service`.
- *
- * Importa só das camadas puras de `i18n` (`locales`, `messages/*`), nunca de
- * `src/i18n/index.ts`: aquele módulo carrega `expo-localization`, que não
- * resolve sob `node --test`, e este arquivo precisa continuar carregável ali.
+ * Regras da exclusão da conta; quem fala com o servidor é `auth-service`. Importa só das
+ * camadas puras de `i18n`: `index.ts` carrega `expo-localization`, que não resolve no `node --test`.
  */
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/locales.ts';
 import type { Message } from '../../i18n/message.ts';
@@ -28,10 +25,8 @@ function normalize(value: string): string {
 }
 
 /**
- * Confirma a palavra do idioma ativo e também a de pt-BR — para quem trocou de
- * idioma no meio do fluxo não ficar travado por uma palavra que já não vê mais
- * na tela. Sem acento e sem caixa: a intenção de digitar a palavra certa é o
- * que importa, não a grafia exata do teclado.
+ * Aceita a palavra do idioma ativo e a de pt-BR, para quem trocou de idioma no meio do fluxo.
+ * Sem acento e sem caixa: o que importa é a intenção, não a grafia do teclado.
  */
 export function isDeleteConfirmed(value: string, locale: Locale): boolean {
   const typed = normalize(value);

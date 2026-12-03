@@ -1,8 +1,6 @@
 /**
- * O carimbo da marca, em coordenadas puras e com a inclinação já embutida —
- * não há transformação a aplicar depois. Lido pelo splash e por
- * `scripts/build-brand-assets.mjs`, que gera os PNGs a partir dos mesmos
- * traços; por isso o arquivo não importa nada: o gerador roda no Node.
+ * O carimbo da marca em coordenadas puras, com a inclinação embutida. Lido pelo splash e por
+ * `scripts/build-brand-assets.mjs` (Node), por isso o arquivo não importa nada.
  */
 
 /** Lado do `viewBox` quadrado em que o carimbo foi desenhado. */
@@ -63,9 +61,7 @@ export const SPLASH_COLORS = {
 export const MARK_SIZE = 92;
 
 /**
- * Fração do PNG de ícone ocupada pelo carimbo. A máscara adaptativa do Android
- * pode ser um círculo: a diagonal do carimbo inteiro precisa caber nos 66%
- * centrais. Quem desenha esse PNG em outro lugar divide por isto para chegar ao
- * tamanho visível da marca.
+ * Fração do PNG de ícone ocupada pelo carimbo: a máscara adaptativa do Android pode ser um
+ * círculo, e a diagonal precisa caber nos 66% centrais.
  */
 export const ICON_MARK_SCALE = 0.55;

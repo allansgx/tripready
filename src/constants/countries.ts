@@ -1,7 +1,5 @@
-// Caminhos relativos com extensão: `getCountry`/`normalizeSearch` são
-// carregados direto por `constants/tests/cities.test.ts` sob `node --test`,
-// que não resolve o alias `@/` nem entende `expo-localization` — daí ler o
-// idioma ativo em `active-locale.ts`, e não em `src/i18n/index.ts`.
+// `node --test` não resolve o alias `@/` nem `expo-localization`: por isso caminhos relativos
+// com extensão, e o idioma lido de `active-locale.ts` e não de `src/i18n/index.ts`.
 import { getActiveLocale } from '../i18n/active-locale.ts';
 import { COUNTRY_NAMES as NAMES_EN } from '../i18n/countries/en.ts';
 import { COUNTRY_NAMES as NAMES_ES } from '../i18n/countries/es.ts';
@@ -21,10 +19,8 @@ export type Country = {
 };
 
 /**
- * A lista dos 251 códigos suportados, em pt-BR — é o que
- * `scripts/build-country-names.mjs` lê para saber quais códigos gerar nos
- * outros idiomas. Para o nome no idioma ativo, use `getCountryName`/
- * `getCountries`: esta lista nunca muda de idioma sozinha.
+ * Os 251 códigos suportados, em pt-BR: `scripts/build-country-names.mjs` lê esta lista para
+ * gerar os outros idiomas. Para o nome no idioma ativo, use `getCountryName`/`getCountries`.
  */
 export const COUNTRIES: readonly Country[] = [
   { code: 'AF', name: 'Afeganistão' },

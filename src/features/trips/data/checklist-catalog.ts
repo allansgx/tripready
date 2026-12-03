@@ -5,11 +5,8 @@ import { t, type MessageKey } from '@/i18n';
 import type { RequirementCategory, RequirementPriority } from '@/types/models';
 
 /**
- * Só a apresentação da checklist: rótulos, ícones e ordem. Os requisitos moram
- * nas tabelas do catálogo e chegam por `resolveTripRequirements`. Formatador de
- * apresentação, como `trip-format.ts`: nenhum teste trava este arquivo a texto
- * em português, então `categoryLabel`/`priorityLabel` chamam `t()` direto em
- * vez de devolver descritor.
+ * Só a apresentação da checklist: rótulos, ícones e ordem. Os requisitos vêm de
+ * `resolveTripRequirements`. Chama `t()` direto, como `trip-format.ts`.
  */
 
 /** Ordem em que as categorias aparecem na checklist e na tela de preparação. */

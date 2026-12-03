@@ -6,10 +6,8 @@ import * as es from '../data/es.ts';
 import * as ptBR from '../data/pt-BR.ts';
 
 /**
- * `sourceVersion` registra contra qual versão do pt-BR a tradução foi feita.
- * Mudar `version` no pt-BR sem atualizar a tradução deixa este teste
- * vermelho até alguém revisar `en`/`es` de propósito — é o mecanismo que
- * impede divergência silenciosa (§15.2 do plano de i18n).
+ * Mudar `version` no pt-BR sem atualizar `sourceVersion` em `en`/`es` deixa este teste
+ * vermelho até alguém revisar a tradução de propósito.
  */
 
 test('a versão de origem de en bate com a versão vigente do pt-BR', () => {

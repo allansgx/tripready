@@ -16,10 +16,8 @@ import { t } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
 /**
- * Fora dos grupos protegidos de propósito (`_layout.tsx`, guard de `isRecovering`):
- * a sessão de recuperação já existe aqui, e sem essa exceção o app pularia
- * direto para dentro antes da senha nova ser definida. Sem gesto de voltar —
- * a essa altura não há para onde voltar, só para a frente.
+ * Fora dos grupos protegidos de propósito: a sessão de recuperação já existe aqui, e o guard de
+ * `isRecovering` (`_layout.tsx`) mandaria a pessoa para dentro antes da senha nova.
  */
 export default function NewPasswordScreen() {
   const { setNewPasswordAfterRecovery } = useAuth();

@@ -10,12 +10,8 @@ import { colors, spacing, typography } from '@/theme/tokens';
 import type { Passport } from '@/types/models';
 
 /**
- * Escolha do passaporte entre os que a pessoa cadastrou. Serve à criação da
- * viagem, à troca e à revisão de uma viagem que perdeu o passaporte, que são a
- * mesma pergunta feita em três momentos.
- *
- * Não oferece cadastrar um passaporte novo: o perfil sempre tem pelo menos um,
- * e sair para outro fluxo no meio de uma escolha custa o rascunho.
+ * Escolha do passaporte entre os cadastrados, para criar, trocar e rever uma viagem. Não oferece
+ * cadastrar outro: sair do fluxo no meio custa o rascunho.
  */
 export function PassportChoiceList({
   selectedCountryCode,

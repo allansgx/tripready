@@ -177,12 +177,8 @@ const PREVIEW_LEAD_DAYS = 30;
 const PREVIEW_SECONDS = [5, 10];
 
 /**
- * Só em `__DEV__`: dispara os lembretes reais da viagem em segundos, para dar
- * para conferir a experiência sem esperar dias. O "agora" recuado faz os dois
- * marcos entrarem; o conteúdo é o mesmo que chegaria na data certa.
- *
- * Não carrega `key` nem `signature`, então `readScheduled` o ignora e a
- * reconciliação não o confunde com um lembrete de verdade.
+ * Só em `__DEV__`: dispara os lembretes reais em segundos. Sem `key` nem `signature`,
+ * `readScheduled` o ignora e a reconciliação não o confunde com um lembrete de verdade.
  */
 export async function scheduleReminderPreview(
   trip: ReminderTrip,
