@@ -13,6 +13,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { showDialog } from '@/components/ui/dialog';
 import { NextTripHero } from '@/features/trips/components/next-trip-hero';
 import type { FieldPointer } from '@/features/trips/components/season-field';
 import { SeasonalBackdrop } from '@/features/trips/components/seasonal-backdrop';
@@ -59,6 +60,7 @@ export default function HomeScreen() {
     rows,
     isLoading: isLoadingTrips,
     hasLoadError: needsRetry,
+    isOffline,
     refreshIfStale,
     reload,
   } = useTrips();
@@ -107,6 +109,10 @@ export default function HomeScreen() {
   );
 
   function createTrip() {
+    if (isOffline) {
+      showDialog(t('offline.title'), t('offline.needsConnection'));
+      return;
+    }
     if (hasReachedTripLimit(tripCount)) {
       showTripLimitDialog();
       return;

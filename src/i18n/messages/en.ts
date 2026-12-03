@@ -442,6 +442,14 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'trips.checklist.loading': 'Opening your checklist...',
   'trips.checklist.loadRetry': 'Your connection dropped. Tap refresh to see the checklist.',
   'trips.checklist.toggleRetry': 'Your connection dropped. Tap the item again to save.',
+  'offline.title': 'No connection',
+  'offline.notice': 'No connection. Showing what was saved on {date}.',
+  'offline.pending': {
+    one: '{count} check will be sent when you are back online.',
+    other: '{count} checks will be sent when you are back online.',
+  },
+  'offline.needsConnection':
+    'Connect to the internet to make this change. What you already saved is still here.',
   'a11y.trips.menuOptions': 'Trip options',
   'trips.checklist.empty': 'Your checklist shows up here as soon as it is ready.',
   'trips.checklist.itemCount': { one: '{count} item', other: '{count} items' },

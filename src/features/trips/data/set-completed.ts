@@ -1,4 +1,4 @@
-import { submitCompletion } from '@/features/trips/data/completion-outbox';
+import { pendingCompletions, submitCompletion } from '@/features/trips/data/completion-outbox';
 import { markTripsStale, patchRequirementCompletion } from '@/features/trips/data/trips-store';
 import { DataAccessError } from '@/services';
 
@@ -17,7 +17,7 @@ export async function setRequirementCompleted(
     throw new DataAccessError('Tente atualizar o requisito novamente');
   }
 
-  patchRequirementCompletion(requirementId, completed);
+  patchRequirementCompletion(requirementId, completed, (await pendingCompletions(userId)).length);
   if (outcome === 'sent') markTripsStale();
   return outcome === 'sent' ? 'saved' : 'queued';
 }

@@ -451,6 +451,14 @@ export const messages = {
   'trips.checklist.loading': 'Abrindo sua checklist...',
   'trips.checklist.loadRetry': 'Sua conexão oscilou. Toque em atualizar para ver a checklist.',
   'trips.checklist.toggleRetry': 'Sua conexão oscilou. Toque no item de novo para salvar.',
+  'offline.title': 'Sem conexão',
+  'offline.notice': 'Sem conexão. Mostrando o que foi salvo em {date}.',
+  'offline.pending': {
+    one: '{count} marcação será enviada quando a conexão voltar.',
+    other: '{count} marcações serão enviadas quando a conexão voltar.',
+  },
+  'offline.needsConnection':
+    'Conecte-se à internet para fazer esta alteração. O que você já salvou continua aqui.',
   'a11y.trips.menuOptions': 'Opções da viagem',
   'trips.checklist.empty': 'Sua checklist aparece aqui assim que ficar pronta.',
   'trips.checklist.itemCount': { one: '{count} item', other: '{count} itens' },

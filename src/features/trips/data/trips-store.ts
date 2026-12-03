@@ -16,6 +16,8 @@ export type TripsSnapshot =
       savedAt: number;
       /** A última tentativa de atualizar falhou: o que está na tela é o salvo. */
       offline: boolean;
+      /** Marcações feitas sem rede que ainda não chegaram ao servidor. */
+      pending: number;
     }
   | { userId: string; status: 'failed' }
   | null;
@@ -72,7 +74,14 @@ export function getTripsSnapshot(): TripsSnapshot {
 async function hydrateFromCache(userId: string, request: number): Promise<void> {
   const cached = await tripsCache.read(userId);
   if (!cached || request !== latestRequest || snapshot !== null) return;
-  publish({ userId, status: 'ready', rows: cached.rows, savedAt: cached.savedAt, offline: false });
+  publish({
+    userId,
+    status: 'ready',
+    rows: cached.rows,
+    savedAt: cached.savedAt,
+    offline: false,
+    pending: (await pendingCompletions(userId)).length,
+  });
 }
 
 // Marca antes de buscar: outra tela que ganhe foco durante a requisição não
@@ -95,7 +104,7 @@ export async function loadTrips(userId: string): Promise<void> {
     }));
     if (request !== latestRequest) return;
     const savedAt = Date.now();
-    publish({ userId, status: 'ready', rows, savedAt, offline: false });
+    publish({ userId, status: 'ready', rows, savedAt, offline: false, pending: pending.length });
     void tripsCache.write(userId, rows, savedAt);
 
     // Reconciliação completa: é aqui que lembrete de viagem excluída some.
@@ -123,7 +132,11 @@ export function markTripsStale(): void {
 }
 
 /** A marcação de um item vale na lista e no disco já, sem esperar o servidor. */
-export function patchRequirementCompletion(requirementId: string, completed: boolean): void {
+export function patchRequirementCompletion(
+  requirementId: string,
+  completed: boolean,
+  pending: number,
+): void {
   if (snapshot?.status !== 'ready') return;
 
   const rows = snapshot.rows.map((trip) => ({
@@ -132,6 +145,12 @@ export function patchRequirementCompletion(requirementId: string, completed: boo
       { requirementId, completed, at: 0 },
     ]),
   }));
-  publish({ ...snapshot, rows });
+  publish({ ...snapshot, rows, pending });
   void tripsCache.write(snapshot.userId, rows, snapshot.savedAt);
+}
+
+/** Uma chamada que chegou ao servidor prova que há rede; uma que não chegou, o contrário. */
+export function setTripsOffline(offline: boolean): void {
+  if (snapshot?.status !== 'ready' || snapshot.offline === offline) return;
+  publish({ ...snapshot, offline });
 }

@@ -39,6 +39,8 @@ import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
 import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
 import { setRequirementCompleted } from '@/features/trips/data/set-completed';
+import { OfflineNotice } from '@/features/trips/components/offline-notice';
+import { useTrips } from '@/features/trips/hooks/use-trips';
 import { loadTripDetail } from '@/features/trips/data/trip-detail';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
@@ -101,6 +103,7 @@ export default function TripChecklistScreen() {
   const navigation = useNavigation();
   const { user } = useAuth();
   const userId = user?.id ?? '';
+  const { isOffline, lastSyncedAt, pendingCount } = useTrips();
   const { passports } = usePassports();
 
   // `router.canGoBack()` enxerga a árvore inteira e podia levar para outra aba.
@@ -176,6 +179,10 @@ export default function TripChecklistScreen() {
   /** A viagem no formato que o agendador espera. */
   const reminderTrip = { id: id ?? '', start_date: range.start, end_date: range.end };
 
+  function showOfflineDialog() {
+    showDialog(t('offline.title'), t('offline.needsConnection'));
+  }
+
   /** Menu ••• : edição e exclusão ficam separadas, como ações distintas. */
   function openMenu() {
     if (!id) return;
@@ -183,9 +190,16 @@ export default function TripChecklistScreen() {
     showDialog(name, undefined, [
       {
         text: t('trips.action.edit'),
-        onPress: () => router.push({ pathname: '/trip-edit', params: { tripId: id } }),
+        onPress: () =>
+          isOffline
+            ? showOfflineDialog()
+            : router.push({ pathname: '/trip-edit', params: { tripId: id } }),
       },
-      { text: t('trips.action.delete'), style: 'destructive', onPress: confirmDelete },
+      {
+        text: t('trips.action.delete'),
+        style: 'destructive',
+        onPress: () => (isOffline ? showOfflineDialog() : confirmDelete()),
+      },
       // Some do build de produção junto com o `__DEV__`.
       ...(__DEV__ ? [{ text: t('trips.menu.testReminders'), onPress: previewReminders }] : []),
       { text: t('common.action.cancel'), style: 'cancel' },
@@ -533,6 +547,14 @@ export default function TripChecklistScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {isOffline ? (
+        <OfflineNotice
+          style={styles.offline}
+          savedAt={lastSyncedAt}
+          pendingCount={pendingCount}
+          onRetry={() => void load()}
+        />
+      ) : null}
 
       {/* "automatic": sem isso o fim da lista fica sob a tab bar flutuante do iOS. */}
       <ScrollView
@@ -915,6 +937,10 @@ const styles = StyleSheet.create({
   seasonTexts: { flex: 1, gap: 2 },
   seasonHeadline: { ...typography.caption, color: colors.text, fontWeight: '600' },
   seasonDetail: { ...typography.caption, fontWeight: '600' },
+  offline: {
+    marginHorizontal: spacing.xl - spacing.xs,
+    marginTop: spacing.sm,
+  },
   notice: {
     marginHorizontal: spacing.xl - spacing.xs,
     marginTop: spacing.sm,

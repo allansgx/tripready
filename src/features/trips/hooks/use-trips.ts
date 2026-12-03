@@ -34,6 +34,7 @@ export function useTrips() {
     hasLoadError: own?.status === 'failed',
     isOffline: own?.status === 'ready' && own.offline,
     lastSyncedAt: own?.status === 'ready' ? own.savedAt : null,
+    pendingCount: own?.status === 'ready' ? own.pending : 0,
     refreshIfStale,
     reload,
   };

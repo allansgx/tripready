@@ -14,6 +14,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { showDialog } from '@/components/ui/dialog';
+import { OfflineNotice } from '@/features/trips/components/offline-notice';
 import { TripCard } from '@/features/trips/components/trip-card';
 import { TripFilterBar } from '@/features/trips/components/trip-filter-bar';
 import { showTripLimitDialog } from '@/features/trips/components/trip-limit-dialog';
@@ -35,7 +37,16 @@ const BRAND_LOGO = require('@/assets/images/splash-icon.png');
  */
 export default function TripsScreen() {
   const router = useRouter();
-  const { rows, isLoading, hasLoadError: needsRetry, refreshIfStale, reload } = useTrips();
+  const {
+    rows,
+    isLoading,
+    hasLoadError: needsRetry,
+    isOffline,
+    lastSyncedAt,
+    pendingCount,
+    refreshIfStale,
+    reload,
+  } = useTrips();
   const [filter, setFilter] = useState<TripFilter>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -58,6 +69,10 @@ export default function TripsScreen() {
   // Lista ainda não carregada não barra ninguém: sem contagem, quem recusa é a
   // policy, e a tela de criação traduz a recusa.
   function createTrip() {
+    if (isOffline) {
+      showDialog(t('offline.title'), t('offline.needsConnection'));
+      return;
+    }
     if (hasReachedTripLimit(isReady ? summaries.length : null)) {
       showTripLimitDialog();
       return;
@@ -85,6 +100,14 @@ export default function TripsScreen() {
             <Ionicons name="add" size={20} color={colors.contrastText} />
           </Pressable>
         </View>
+
+        {isOffline ? (
+          <OfflineNotice
+            savedAt={lastSyncedAt}
+            pendingCount={pendingCount}
+            onRetry={() => void reload()}
+          />
+        ) : null}
 
         {/* Sem nenhuma viagem cadastrada os filtros não têm o que recortar. */}
         {isReady && summaries.length > 0 ? (
