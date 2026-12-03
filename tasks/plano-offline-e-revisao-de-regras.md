@@ -154,11 +154,11 @@ ou o passaporte muda.
 
 1. **Detectar no cliente, com o motor que já existe.** Recalcular o desejado
    (`resolveChecklist`) e comparar com o gravado. Sem Edge Function nem cron.
-2. **Marcar a versão da regra no item.** Coluna `trip_requirements.rule_updated_at`
-   (timestamp, nula) com o `visa_rules.updated_at` visto na criação ou na última
-   revisão. É o que pega a edição no mesmo registro. Migration nova e uma
-   atualização de `apply_requirement_diff` e `apply_trip_passport_change`; nunca
-   editar migration aplicada.
+2. **Sem coluna nova.** O item já grava `description`, `source_name`,
+   `source_url` e `visa_rule_id`, todos vindos da regra. A comparação é entre o
+   que está gravado e o que o motor geraria hoje, e só vale para item de visto:
+   texto de template e título, que dependem de idioma, ficam de fora. O banco
+   ganha só a função `apply_requirement_review`, atômica e `security invoker`.
 3. **Nunca aplicar sozinho.** A revisão é oferecida, com o resumo. Item já
    verificado pelo usuário nunca é desmarcado em silêncio: se a regra o afeta, o
    resumo diz isso e a pessoa decide.
@@ -169,11 +169,10 @@ ou o passaporte muda.
 
 ## B.4 Etapas e commits
 
-1. **`feat(banco): guarda a versão da regra de visto em cada item`**
-   - Migration: `rule_updated_at`, preenchimento das linhas existentes com o
-     `updated_at` atual da regra, comentário na coluna, tradução não se aplica.
-   - Atualizar as duas funções que escrevem em `trip_requirements`; testes pgTAP.
-   - Regenerar `src/types/database.ts`.
+1. **`feat(banco): aplica a revisão da checklist numa transação só`**
+   - Migration com `apply_requirement_review` (remover, atualizar, inserir),
+     que nunca remove item verificado e recusa viagem concluída.
+   - Teste pgTAP, tipo em `src/types/database.ts` e `applyRuleReview` no serviço.
 
 2. **`feat(viagens): detecta quando a regra de um destino mudou`**
    - Domínio puro `detectRuleDrift(current, desired)`: devolve um `kind`
@@ -198,7 +197,7 @@ ou o passaporte muda.
 
 ## B.5 Riscos
 
-- **Falso alarme.** Comparar só o que é fato (`visa_rule_id`, `rule_updated_at`,
+- **Falso alarme.** Comparar só o que é fato (`visa_rule_id`, fonte e texto da regra,
   tipo de resultado), nunca título ou descrição, para trocar o idioma não gerar
   aviso (regra já registrada no AGENTS.md).
 - **Aviso sem o que citar.** Só aparece quando há diferença real a mostrar.

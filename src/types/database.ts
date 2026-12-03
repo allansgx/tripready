@@ -782,6 +782,16 @@ export type Database = {
         };
         Returns: undefined;
       };
+      apply_requirement_review: {
+        Args: {
+          p_trip_id: string;
+          p_today: string;
+          p_remove_ids: string[];
+          p_updates: Json;
+          p_inserts: Json;
+        };
+        Returns: undefined;
+      };
       delete_passport: {
         Args: { p_passport_id: string };
         Returns: string | null;

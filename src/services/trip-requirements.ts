@@ -96,6 +96,29 @@ export const tripRequirementsService = {
       'Tente atualizar a checklist novamente',
     );
   },
+
+  /** Aplica a revisão da checklist: o que sai, o que muda e o que entra, de uma vez. */
+  async applyRuleReview(input: RuleReviewInput): Promise<void> {
+    unwrap(
+      await supabase.rpc('apply_requirement_review', {
+        p_trip_id: input.tripId,
+        p_today: input.today,
+        p_remove_ids: [...input.removeIds],
+        p_updates: input.updates as unknown as Json,
+        p_inserts: input.inserts as unknown as Json,
+      }),
+      'Tente atualizar a checklist novamente',
+    );
+  },
+};
+
+export type RuleReviewInput = {
+  tripId: string;
+  /** Data local do aparelho: `current_date` no banco é UTC. */
+  today: string;
+  removeIds: readonly string[];
+  updates: readonly RequirementContentUpdate[];
+  inserts: readonly TripRequirementInsert[];
 };
 
 export type PassportChangeInput = {
