@@ -79,7 +79,7 @@ export default function ProfileScreen() {
             <ListRow
               label={t('profile.signOut')}
               icon={<Ionicons name="log-out-outline" size={18} color={colors.danger} />}
-              iconBackground="#FDECEA"
+              iconBackground={colors.dangerSoft}
               right={null}
               onPress={() => void signOut()}
             />

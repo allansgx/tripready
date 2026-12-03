@@ -874,14 +874,6 @@ const styles = StyleSheet.create({
   title: { ...typography.screenTitle, color: colors.text },
   cities: { ...typography.caption, color: colors.textSecondary },
   dates: { ...typography.caption, color: colors.textSecondary },
-  readyCard: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
-  readyTitle: { ...typography.bodyStrong, color: colors.primary },
-  readyText: { ...typography.caption, color: colors.text },
   progressCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
