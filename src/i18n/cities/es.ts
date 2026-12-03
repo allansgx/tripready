@@ -1,8 +1,6 @@
 /**
- * Exceções ao nome-base de `CITY_SUGGESTIONS` (que é a lista pt-BR): só as
- * cidades cujo nome em espanhol difere do português. O espanhol compartilha
- * muito exônimo com o português, então esta lista é bem menor que a de `en.ts`
- * — ver a explicação do trade-off em `constants/cities.ts`.
+ * Exceções ao nome-base de `CITY_SUGGESTIONS` (pt-BR): só as cidades cujo nome em espanhol
+ * difere. Muito exônimo é igual ao português, então a lista é bem menor que a de `en.ts`.
  */
 export const CITY_NAME_OVERRIDES: Readonly<Record<string, string>> = {
   // DE

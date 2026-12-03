@@ -8,6 +8,9 @@ export const MAX_TRIP_COUNTRIES = 20;
 /** Teto de duração, em dias, contando ida e volta. */
 export const MAX_TRIP_DURATION_DAYS = 180;
 
+/** O nome cabe no card da lista e no destaque da Home; acima disso, não cabe. */
+export const MAX_TRIP_NAME_LENGTH = 60;
+
 /** Qual limite a viagem estourou. */
 export type TripLimitIssue = 'countries' | 'duration' | 'range';
 

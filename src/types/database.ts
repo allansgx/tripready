@@ -1,11 +1,6 @@
 /**
- * Tipos do banco de dados do Supabase.
- *
- * Este arquivo espelha o formato gerado por:
- *   npx supabase gen types typescript --linked > src/types/database.ts
- *
- * Ele é mantido à mão enquanto o schema é pequeno; ao regerar, o restante do
- * app continua funcionando porque só consome os aliases de `src/types/models.ts`.
+ * Tipos do Supabase, mantidos à mão: espelham `npx supabase gen types typescript --linked`.
+ * O app só consome os aliases de `src/types/models.ts`, então regerar não quebra nada.
  */
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];

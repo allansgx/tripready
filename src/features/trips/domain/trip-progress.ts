@@ -23,11 +23,8 @@ export type TripProgress = {
 };
 
 /**
- * Regra de progresso da viagem: obrigatórios e recomendados entram na
- * porcentagem, informativos ficam de fora, e "pronta" só olha os obrigatórios.
- *
- * Só números — nenhuma frase. Quem escreve "8 de 11 itens verificados" é a
- * tela, com `t()`, para não duplicar plural e idioma aqui.
+ * Obrigatórios e recomendados entram na porcentagem, informativos não, e "pronta" olha só os
+ * obrigatórios. Devolve números: a frase é da tela.
  */
 export function computeTripProgress(items: readonly ProgressItem[]): TripProgress {
   const scored = items.filter((item) => item.priority !== 'informational');

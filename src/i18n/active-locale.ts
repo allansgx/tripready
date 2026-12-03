@@ -1,12 +1,8 @@
 import { DEFAULT_LOCALE, type Locale } from './locales.ts';
 
 /**
- * O idioma ativo, isolado do resto de `index.ts` para que módulos puros — sem
- * `expo-localization` nem `react`, carregados direto por `node --test` — também
- * possam ler o idioma corrente. `index.ts` continua sendo a porta pública única;
- * este módulo é implementação, e por isso não é reexportado por `messages/*`.
- *
- * Caminho relativo com extensão, como o resto de `src/i18n`: por quem é lido.
+ * O idioma ativo, isolado de `index.ts` para módulos puros (sem `expo-localization` nem `react`)
+ * lidos pelo `node --test`. Caminho relativo com extensão, como o resto de `src/i18n`.
  */
 
 let deviceLocale: Locale = DEFAULT_LOCALE;

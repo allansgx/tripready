@@ -18,8 +18,7 @@ export type LegalDocuments = {
 /**
  * Documentos legais no idioma pedido. `require()` tardio, e não `import`
  * estático: os ~84 KB de texto jurídico dos três idiomas só são avaliados
- * quando alguém de fato abre uma tela legal, nunca no boot do app (§15.2 do
- * plano de i18n).
+ * quando alguém de fato abre uma tela legal, nunca no boot do app.
  */
 export function getLegalDocuments(locale: Locale): LegalDocuments {
   switch (locale) {

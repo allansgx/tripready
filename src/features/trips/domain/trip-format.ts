@@ -1,17 +1,17 @@
 import { getCountryName } from '@/constants/countries';
-import type { TripLimitIssue } from '@/features/trips/domain/trip-limits';
+import {
+  MAX_TRIP_COUNTRIES,
+  MAX_TRIP_DURATION_DAYS,
+  type TripLimitIssue,
+} from '@/features/trips/domain/trip-limits';
 import type { TripStatus } from '@/features/trips/domain/trip-status';
 import { getLocale, t, type MessageKey } from '@/i18n';
 import { monthAbbreviations } from '@/i18n/format';
 import type { Season } from '@/types/models';
 
 /**
- * Formatação, não regra de negócio: por isso, ao contrário de
- * `trip-limits.ts`/`trip-status.ts`, este módulo chama `t()` diretamente em
- * vez de devolver um descritor. Não há teste travando este arquivo a um
- * texto em português (nenhum `trip-format.test.ts` existe) nem necessidade de
- * rodar sob `node --test`, então nada aqui precisa ficar livre de idioma — a
- * própria função já entrega a frase pronta, só que agora no idioma ativo.
+ * Formatação, não regra de negócio: ao contrário de `trip-limits.ts`/`trip-status.ts`, chama
+ * `t()` direto, pois nenhum teste prende este módulo a texto nem o roda sob `node --test`.
  */
 
 // Leitura manual: `new Date('2026-06-15')` é UTC e, em fuso negativo, volta um dia.
@@ -71,13 +71,16 @@ const LIMIT_MESSAGE_KEY: Record<TripLimitIssue, MessageKey> = {
   range: 'trip.limit.range',
 };
 
-/**
- * Frase do limite de `checkTripLimits` estourado; `max` é o teto da própria
- * regra (`countries`/`duration`), ignorado em `range`. Compartilhada por
- * "Criar viagem" e "Editar viagem", que usam o mesmo limite.
- */
-export function formatTripLimitMessage(issue: TripLimitIssue, max?: number): string {
-  return t(LIMIT_MESSAGE_KEY[issue], { max: max ?? 0 });
+const LIMIT_MAX: Record<TripLimitIssue, number> = {
+  countries: MAX_TRIP_COUNTRIES,
+  duration: MAX_TRIP_DURATION_DAYS,
+  range: 0,
+};
+
+/** Frase do limite de `checkTripLimits` estourado; nula quando a viagem está dentro deles. */
+export function formatTripLimitMessage(issue: TripLimitIssue | null): string | null {
+  if (!issue) return null;
+  return t(LIMIT_MESSAGE_KEY[issue], { max: LIMIT_MAX[issue] });
 }
 
 /** "12 out 2026" — uma data solta, fora de um intervalo. */
@@ -187,10 +190,8 @@ const CROSSING_VERB_KEY: Record<TripStatus, MessageKey> = {
 };
 
 /**
- * Palavra do número por extenso, só para 2–4: é a única faixa que
- * `summarizeTripSeasons` alcança (uma estação tem frase própria, e o ano só
- * tem quatro). Nenhum idioma tem "duas/três/quatro" como forma de plural — são
- * palavras diferentes, não flexão —, por isso a tabela e não `t()` com plural.
+ * Número por extenso, só 2–4 (a faixa de `summarizeTripSeasons`). São palavras diferentes em
+ * cada idioma, não flexão de plural, por isso uma tabela e não `t()` com plural.
  */
 const SEASON_COUNT_KEY: Partial<Record<number, MessageKey>> = {
   2: 'trip.seasonCount.two',
@@ -208,12 +209,8 @@ export type TripSeasonSummary = {
 };
 
 /**
- * Uma estação vira frase direta; mais de uma, a contagem e o percurso.
- *
- * `${verbo} ${complemento}` funciona nos três idiomas porque a ordem sujeito +
- * verbo + "em/no + estação" é a mesma em pt-BR, en e es para esta frase — não é
- * concatenação ingênua, é um padrão conferido nos três antes de manter a forma
- * em duas tabelas em vez de doze chaves de frase inteira.
+ * Uma estação vira frase direta; mais de uma, a contagem e o percurso. `${verbo} ${complemento}`
+ * foi conferido nos três idiomas, por isso duas tabelas em vez de doze frases inteiras.
  */
 export function summarizeTripSeasons(
   seasons: readonly Season[],

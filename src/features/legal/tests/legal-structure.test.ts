@@ -7,10 +7,8 @@ import * as es from '../data/es.ts';
 import * as ptBR from '../data/pt-BR.ts';
 
 /**
- * Não garante que a tradução esteja certa — isso é revisão humana. Garante
- * que nenhuma seção, item de lista ou bloco tenha ficado para trás na
- * tradução: mesma sequência de `kind` e mesmo tamanho de cada lista nos três
- * idiomas (§15.2 do plano de i18n).
+ * Não garante tradução correta (isso é revisão humana): garante que nenhuma seção, item de
+ * lista ou bloco ficou para trás, com a mesma sequência de `kind` e tamanhos nos três idiomas.
  */
 
 function shape(document: LegalDocument) {

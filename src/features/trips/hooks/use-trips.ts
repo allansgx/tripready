@@ -26,9 +26,7 @@ export function useTrips() {
     if (userId) refreshTripsIfStale(userId);
   }, [userId]);
 
-  const reload = useCallback(() => {
-    if (userId) void loadTrips(userId);
-  }, [userId]);
+  const reload = useCallback(() => (userId ? loadTrips(userId) : Promise.resolve()), [userId]);
 
   return {
     rows: own?.status === 'ready' ? own.rows : NO_TRIPS,

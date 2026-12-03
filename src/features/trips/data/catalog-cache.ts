@@ -37,10 +37,8 @@ async function revalidate(locale: Locale): Promise<TranslatedCatalog> {
 
 /**
  * Catálogo traduzido do banco, servido do disco na hora — mesmo vencido —
- * enquanto uma atualização roda por trás (stale-while-revalidate, §11 do
- * plano de i18n). Sem cache nenhum, a primeira leitura espera a rede; com rede
- * fora do ar e cache frio, quem chama cai no texto gravado em
- * `trip_requirements` (§12).
+ * enquanto uma atualização roda por trás. Sem cache e sem rede, quem chama cai
+ * no texto gravado em `trip_requirements`.
  */
 export const catalogCache = {
   async get(locale: Locale): Promise<TranslatedCatalog> {

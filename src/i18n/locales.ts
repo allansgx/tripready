@@ -1,10 +1,6 @@
 /**
- * Os idiomas do app e como um locale do sistema vira um deles. Nada aqui
- * conhece React, armazenamento ou banco: é a tabela que o resto consulta.
- *
- * Caminhos relativos com extensão dentro de `src/i18n`, e não o alias `@/`:
- * estes módulos são carregados direto pelo `node --test`, que resolve pelo
- * arquivo real.
+ * Os idiomas do app e como um locale do sistema vira um deles. Sem React, armazenamento nem
+ * banco. Caminhos relativos com extensão: `node --test` não resolve o alias `@/`.
  */
 
 export const SUPPORTED_LOCALES = ['pt-BR', 'en', 'es'] as const;

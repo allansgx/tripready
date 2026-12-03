@@ -31,32 +31,19 @@ import {
   checkTripLimits,
   MAX_TRIP_COUNTRIES,
   MAX_TRIP_DURATION_DAYS,
+  MAX_TRIP_NAME_LENGTH,
   MAX_TRIPS_PER_USER,
-  type TripLimitIssue,
 } from '@/features/trips/domain/trip-limits';
+import { useDiscardGuard } from '@/features/trips/hooks/use-discard-guard';
 import { useTripDraft } from '@/features/trips/hooks/use-trip-draft';
 import { t, type MessageKey } from '@/i18n';
 import { isTripLimitReachedError } from '@/services';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
-const LIMIT_MESSAGE_MAX: Partial<Record<TripLimitIssue, number>> = {
-  countries: MAX_TRIP_COUNTRIES,
-  duration: MAX_TRIP_DURATION_DAYS,
-};
-
-/** Frase do limite estourado; nula quando a viagem está dentro deles. */
-function limitMessage(issue: TripLimitIssue | null): string | null {
-  if (!issue) return null;
-  return formatTripLimitMessage(issue, LIMIT_MESSAGE_MAX[issue]);
-}
-
 // O passaporte vem primeiro porque é a lente do resto: o mesmo destino gera
 // exigências diferentes conforme ele.
 const STEPS = ['passport', 'countries', 'cities', 'dates', 'name'] as const;
 type Step = (typeof STEPS)[number];
-
-/** O nome cabe no card da lista e no destaque da Home; acima disso, não cabe. */
-const NAME_MAX_LENGTH = 60;
 
 const TITLE_KEY: Record<Step, MessageKey> = {
   passport: 'trip.new.title.passport',
@@ -91,6 +78,18 @@ export default function NewTripScreen() {
   const [stepIndex, setStepIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const hasProgress =
+    draft.passportCountryCode !== null ||
+    draft.countryCodes.length > 0 ||
+    draft.range.start !== null;
+
+  const disableDiscardGuard = useDiscardGuard(hasProgress, {
+    title: t('trip.new.discardConfirm.title'),
+    message: t('trip.new.discardConfirm.message'),
+    keep: t('trip.new.discardConfirm.continue'),
+    discard: t('trip.new.discardConfirm.discard'),
+  });
 
   const step = STEPS[stepIndex];
   const { countryCodes, cities, range, name } = draft;
@@ -138,7 +137,7 @@ export default function NewTripScreen() {
     // Última barreira antes de gravar: nenhum caminho da tela pode criar uma
     // viagem fora dos limites.
     if (!limits.isValid) {
-      setNotice(limitMessage(limits.issue));
+      setNotice(formatTripLimitMessage(limits.issue));
       return;
     }
 
@@ -151,6 +150,7 @@ export default function NewTripScreen() {
         resolvedName,
         passportCountryCode,
       );
+      disableDiscardGuard();
       router.replace({ pathname: '/trip-preparing', params: { tripId: trip.id } });
     } catch (error) {
       // O teto da conta é recusado pela policy: aqui ele chega a quem entrou
@@ -254,7 +254,7 @@ export default function NewTripScreen() {
                 <Text style={styles.hint}>
                   {limits.isValid
                     ? t('trip.limit.durationHint', { max: MAX_TRIP_DURATION_DAYS })
-                    : limitMessage(limits.issue)}
+                    : formatTripLimitMessage(limits.issue)}
                 </Text>
               </View>
             ) : null}
@@ -267,7 +267,7 @@ export default function NewTripScreen() {
                   onChangeText={changeName}
                   placeholder={t('trip.new.name.placeholder')}
                   returnKeyType="done"
-                  maxLength={NAME_MAX_LENGTH}
+                  maxLength={MAX_TRIP_NAME_LENGTH}
                   // O nome sugerido já vem escrito no campo: tocar seleciona
                   // tudo, para trocá-lo custar uma digitada e não uma apagada.
                   selectTextOnFocus
@@ -276,14 +276,8 @@ export default function NewTripScreen() {
                   // costuma querer reler o resumo antes de criar.
                 />
 
-                {/*
-                  A conferência repete os blocos das etapas anteriores em vez de
-                  resumi-los em outro formato, mas aqui eles são informação: o
-                  que muda cada um é o "Alterar" do cabeçalho, que devolve a
-                  pessoa à etapa dona daquela decisão. Um chip que responde ao
-                  toque no meio de uma revisão é o que se desfaz sem querer — e
-                  tirar um país leva junto as cidades dele.
-                */}
+                {/* Os blocos são informação: só o "Alterar" muda cada um, para um toque
+                    na revisão não tirar um país e levar as cidades dele junto. */}
                 <View style={styles.block}>
                   <ReviewHeader
                     label={t('trip.review.passport.label')}

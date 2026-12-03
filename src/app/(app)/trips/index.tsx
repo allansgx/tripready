@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Image,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -36,6 +37,13 @@ export default function TripsScreen() {
   const router = useRouter();
   const { rows, isLoading, hasLoadError: needsRetry, refreshIfStale, reload } = useTrips();
   const [filter, setFilter] = useState<TripFilter>('all');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  async function refresh() {
+    setIsRefreshing(true);
+    await reload();
+    setIsRefreshing(false);
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -59,7 +67,12 @@ export default function TripsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+      <ScrollView
+        contentContainerStyle={styles.content}
+        contentInsetAdjustmentBehavior="automatic"
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={() => void refresh()} />
+        }>
         <View style={styles.header}>
           <Text style={styles.title}>{t('trips.list.title')}</Text>
 
@@ -86,7 +99,11 @@ export default function TripsScreen() {
         ) : needsRetry ? (
           <View style={styles.centered}>
             <Text style={styles.hint}>{t('trips.error.loadRetry')}</Text>
-            <Button label={t('trips.list.loadRetryButton')} onPress={reload} variant="ghost" />
+            <Button
+              label={t('trips.list.loadRetryButton')}
+              onPress={() => void reload()}
+              variant="ghost"
+            />
           </View>
         ) : summaries.length === 0 ? (
           <EmptyState onCreate={createTrip} />

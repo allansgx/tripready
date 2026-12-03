@@ -164,11 +164,8 @@ export type ReminderDiff = {
 };
 
 /**
- * O que mudar para que o agendado vire o desejado. Idempotente: rodar duas
- * vezes seguidas não produz nada, porque o que já confere é deixado em paz.
- *
- * `scheduled` deve trazer só o escopo que se quer reconciliar — tudo o que
- * sobrar dele é cancelado, e é assim que viagem excluída perde os lembretes.
+ * O que mudar para o agendado virar o desejado; idempotente. `scheduled` deve trazer só o
+ * escopo reconciliado: o que sobrar dele é cancelado, e assim viagem excluída perde os lembretes.
  */
 export function diffReminders(
   scheduled: readonly ScheduledReminder[],

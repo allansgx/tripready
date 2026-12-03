@@ -1,10 +1,8 @@
 import { t, type MessageKey, type MessageParams } from '@/i18n';
 
 /**
- * Erro interno do app (não do GoTrue) que já nasce sabendo como se traduzir.
- * Carrega a chave e os parâmetros em vez do texto: a tradução acontece em
- * `toAuthMessage`, no momento de exibir, com o idioma que estiver ativo então
- * — nunca no momento do `throw`, que poderia ter acontecido em outro idioma.
+ * Erro interno que carrega a chave e os parâmetros, não o texto: `toAuthMessage` traduz ao
+ * exibir, com o idioma ativo então, e não no `throw`.
  */
 export class AuthUiError extends Error {
   readonly key: MessageKey;
@@ -51,10 +49,8 @@ const PASSWORD_REJECTION_PREFIX = 'Password should';
 const RATE_LIMIT_PREFIX = 'For security purposes, you can only request this after';
 
 /**
- * `true` quando o login falhou por falta de confirmação. A tela de login usa
- * isto para reenviar o código e levar direto à tela de confirmação, em vez de
- * só mostrar a mensagem — sem isso, quem fecha o app antes de confirmar não
- * tem como voltar a esse fluxo.
+ * `true` quando o login falhou por falta de confirmação: a tela reenvia o código e leva à
+ * confirmação, para quem fechou o app antes de confirmar.
  */
 export function isEmailNotConfirmedError(error: unknown): boolean {
   return error instanceof Error && error.message === 'Email not confirmed';

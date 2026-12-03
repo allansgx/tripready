@@ -33,12 +33,8 @@ type PassportsContextValue = {
   /** Códigos já cadastrados, para o seletor não oferecer repetidos. */
   usedCountryCodes: string[];
   /**
-   * As regras de entrada deste país ainda não cobrem o critério mínimo. Nunca
-   * restringe a escolha: decide só o que a interface informa.
-   *
-   * Responde `false` enquanto a lista carrega e também quando a consulta falha.
-   * É deliberado — anunciar "ainda não temos regras" por causa de uma oscilação
-   * de rede seria pior do que não dizer nada.
+   * Regras de entrada ainda abaixo do critério mínimo; só informa, nunca restringe a escolha.
+   * `false` enquanto carrega ou se a consulta falha: calar é melhor que avisar por oscilação.
    */
   hasPendingRules: (countryCode: string) => boolean;
   /** `false` também quando não há passaporte principal. */
@@ -163,10 +159,8 @@ export function PassportsProvider({ children }: { children: ReactNode }) {
       },
 
       /**
-       * O principal pode sair: com o passaporte escolhido por viagem, ele é só
-       * o valor pré-selecionado ao criar a próxima, e a função no banco promove
-       * outro na mesma transação. O que não sai é o último — o app precisa de
-       * um passaporte no perfil.
+       * O principal pode sair: ele é só o valor pré-selecionado na próxima viagem, e a função no
+       * banco promove outro na mesma transação. O último não sai.
        */
       async removePassport(passportId) {
         if (passports.length === 1) {

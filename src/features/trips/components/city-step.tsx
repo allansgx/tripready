@@ -12,11 +12,8 @@ import { colors, radius, spacing, typography } from '@/theme/tokens';
 export type SelectedCity = { countryCode: string; cityName: string };
 
 /**
- * Seleção de cidades por país escolhido, restrita às sugestões do catálogo.
- * Cidade gravada fora delas continua aparecendo e pode sair: o que a viagem já
- * tem nunca some calado. Com mais de um país os blocos viram sanfona, senão a
- * tela deixa de caber. Sem handlers, a mesma lista vira leitura — é a forma da
- * conferência final.
+ * Cidades por país escolhido, restritas às sugestões do catálogo; uma já gravada fora delas
+ * continua aparecendo e pode sair. Com mais de um país viram sanfona. Sem handlers, é leitura.
  */
 export function CityStep({
   countryCodes,

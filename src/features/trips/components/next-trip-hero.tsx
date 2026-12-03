@@ -427,18 +427,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: BLOCK_GAP,
   },
-  stage: {
-    flex: 1,
-    minHeight: 0,
-    justifyContent: 'center',
-  },
-  // Absoluto para ser medido sem o limite de altura do palco: no iOS o
-  // `adjustsFontSizeToFit` também encolhe pela altura, e o número virava um ponto.
-  stageContent: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-  },
   header: {
     alignItems: 'center',
     gap: spacing.md,

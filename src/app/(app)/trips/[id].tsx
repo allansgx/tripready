@@ -36,7 +36,7 @@ import {
 } from '@/features/trips/components/celebration-overlay';
 import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
-import { catalogCache } from '@/features/trips/data/catalog-cache';
+import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
@@ -49,7 +49,6 @@ import {
   groupRequirementsByCategory,
   isSectionComplete,
   nextPendingCategory,
-  resolveRequirementText,
   tripSeasons,
 } from '@/features/trips/domain/requirement-matching';
 import { formatTripDates, summarizeTripSeasons } from '@/features/trips/domain/trip-format';
@@ -60,12 +59,7 @@ import { destinationsWithoutVerifiedRule } from '@/features/trips/domain/visa-co
 import { getLocale, t } from '@/i18n';
 import { formatList } from '@/i18n/format';
 import { layoutTransition, SECTION_TOGGLE_MS, useReduceMotion } from '@/lib/animation';
-import {
-  requirementCatalogService,
-  tripRequirementsService,
-  tripsService,
-  type TripRequirementWithGroup,
-} from '@/services';
+import { tripRequirementsService, tripsService, type TripRequirementWithGroup } from '@/services';
 import {
   colors,
   priorityColors,
@@ -86,38 +80,6 @@ const COMPLETION_BEAT_MS = 360;
 
 function wait(duration: number) {
   return new Promise((resolve) => setTimeout(resolve, duration));
-}
-
-/**
- * Título e descrição no idioma ativo, resolvidos por cima do que já veio
- * gravado (sempre pt-BR). Falha de rede com cache frio não derruba a tela: os
- * itens continuam com o texto gravado, em pt-BR (§8.3/§12 do plano de i18n).
- */
-async function resolveDisplayText(
-  requirements: readonly TripRequirementWithGroup[],
-): Promise<TripRequirementWithGroup[]> {
-  if (requirements.length === 0) return [...requirements];
-
-  try {
-    const locale = getLocale();
-    const visaRuleIds = requirements.flatMap((item) =>
-      item.visa_rule_id ? [item.visa_rule_id] : [],
-    );
-
-    const [catalog, visaRuleNotes] = await Promise.all([
-      catalogCache.get(locale),
-      requirementCatalogService.loadVisaRuleNotes(visaRuleIds, locale),
-    ]);
-
-    const templates = new Map(catalog.templates.map((template) => [template.id, template]));
-
-    return requirements.map((requirement) => ({
-      ...requirement,
-      ...resolveRequirementText(requirement, { templates, visaRuleNotes }, getCountryName),
-    }));
-  } catch {
-    return [...requirements];
-  }
 }
 
 /** "8 de 11 itens verificados", sempre no mesmo formato. */
@@ -156,8 +118,16 @@ export default function TripChecklistScreen() {
   const [countries, setCountries] = useState<TripCountry[]>([]);
   const [cities, setCities] = useState<TripCity[]>([]);
   const [requirements, setRequirements] = useState<TripRequirementWithGroup[]>([]);
+  /** A lista mais recente, para dois toques seguidos não partirem da mesma foto. */
+  const requirementsRef = useRef<TripRequirementWithGroup[]>([]);
+
+  function commitRequirements(next: TripRequirementWithGroup[]) {
+    requirementsRef.current = next;
+    setRequirements(next);
+  }
   const [passportCountryCode, setPassportCountryCode] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading');
+  const isLoading = phase === 'loading';
   const [expanded, setExpanded] = useState<ReadonlySet<RequirementCategory>>(new Set());
   const [supersededOpen, setSupersededOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -267,7 +237,10 @@ export default function TripChecklistScreen() {
 
     try {
       const detail = await tripsService.getDetail(id);
-      if (!detail) return;
+      if (!detail) {
+        setPhase('missing');
+        return;
+      }
       setName(detail.name);
       setDates(formatTripDates(detail.start_date, detail.end_date));
       setRange({ start: detail.start_date, end: detail.end_date });
@@ -275,8 +248,10 @@ export default function TripChecklistScreen() {
       setCities(detail.trip_cities ?? []);
       setPassportCountryCode(detail.passport_country_code);
 
-      const resolved = await resolveDisplayText(detail.trip_requirements ?? []);
-      setRequirements(resolved);
+      const resolved = await resolveRequirementsText(detail.trip_requirements, getLocale());
+      commitRequirements(resolved);
+      setPhase('ready');
+      setNotice(null);
 
       if (!didExpandRef.current) {
         didExpandRef.current = true;
@@ -288,9 +263,8 @@ export default function TripChecklistScreen() {
         if (first) setExpanded(new Set([first.category]));
       }
     } catch {
+      setPhase((current) => (current === 'ready' ? current : 'failed'));
       setNotice(t('trips.checklist.loadRetry'));
-    } finally {
-      setIsLoading(false);
     }
   }, [id]);
 
@@ -301,10 +275,9 @@ export default function TripChecklistScreen() {
     }, [load]),
   );
 
-  // Item superado continua carregado — a checklist mostra o que deixou de valer
-  // numa seção própria —, mas não conta em lugar nenhum. O filtro é refeito em
-  // cada derivação em vez de virar um memo compartilhado: o React Compiler não
-  // consegue preservar a memoização de um array que atravessa várias chamadas.
+  // O filtro é refeito em cada derivação em vez de virar um memo compartilhado:
+  // o React Compiler não preserva a memoização de um array que atravessa várias
+  // chamadas.
   const progress = useMemo(
     () => computeTripProgress(activeRequirements(requirements)),
     [requirements],
@@ -481,13 +454,13 @@ export default function TripChecklistScreen() {
   async function toggle(requirement: TripRequirementWithGroup) {
     const next = !requirement.completed;
 
-    const updated = requirements.map((item) =>
+    const updated = requirementsRef.current.map((item) =>
       item.id === requirement.id ? { ...item, completed: next } : item,
     );
 
     // Atualiza na hora: a checklist reflete o progresso sem esperar a rede.
     animateSections();
-    setRequirements(updated);
+    commitRequirements(updated);
     setNotice(null);
 
     if (next) void advanceAfterCompleting(requirement.category, activeRequirements(updated));
@@ -500,8 +473,8 @@ export default function TripChecklistScreen() {
       // cancela o lembrete de pendência no ato.
       void syncTripReminders(reminderTrip, activeRequirements(updated)).catch(() => {});
     } catch {
-      setRequirements((current) =>
-        current.map((item) =>
+      commitRequirements(
+        requirementsRef.current.map((item) =>
           item.id === requirement.id ? { ...item, completed: requirement.completed } : item,
         ),
       );
@@ -527,8 +500,36 @@ export default function TripChecklistScreen() {
     );
   }
 
+  if (phase === 'missing' || phase === 'failed') {
+    const missing = phase === 'missing';
+
+    return (
+      <SafeAreaView style={styles.screen} edges={['top']}>
+        <View style={styles.centered}>
+          <Text style={styles.hint}>
+            {missing ? t('trips.detail.notFound') : t('trips.error.loadRetry')}
+          </Text>
+          <Button
+            label={missing ? t('trips.action.seeTrips') : t('common.action.retry')}
+            variant="ghost"
+            onPress={() => {
+              if (missing) {
+                router.replace('/trips');
+                return;
+              }
+              setPhase('loading');
+              void load();
+            }}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+
       {/* "automatic": sem isso o fim da lista fica sob a tab bar flutuante do iOS. */}
       <ScrollView
         ref={scrollRef}
@@ -616,8 +617,6 @@ export default function TripChecklistScreen() {
             </View>
           ) : null}
         </View>
-
-        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
         {needsPassportReview ? (
           <View style={styles.reviewCard}>
@@ -751,7 +750,7 @@ function RequiredLine({ progress }: { progress: ReturnType<typeof computeTripPro
   );
 }
 
-/** Dois alvos de toque: a caixa marca o item, o resto da linha abre o detalhe. */
+/** Dois alvos irmãos: a caixa marca o item, o resto da linha abre o detalhe. */
 function RequirementRow({
   requirement,
   first,
@@ -766,15 +765,7 @@ function RequirementRow({
   const tone = priorityColors[requirement.priority];
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('a11y.openItem', { name: requirement.title })}
-      onPress={onOpen}
-      style={({ pressed }) => [
-        styles.item,
-        !first && styles.itemDivided,
-        pressed && styles.itemPressed,
-      ]}>
+    <View style={[styles.item, !first && styles.itemDivided]}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: requirement.completed }}
@@ -790,26 +781,32 @@ function RequirementRow({
         ) : null}
       </Pressable>
 
-      <View style={styles.itemTexts}>
-        <Text
-          style={[styles.itemTitle, requirement.completed && styles.itemTitleDone]}
-          numberOfLines={2}>
-          {requirement.title}
-        </Text>
-
-        <View style={styles.itemMeta}>
-          <View style={[styles.dot, { backgroundColor: tone }]} />
-          <Text style={[styles.priority, { color: tone }]}>
-            {priorityLabel(requirement.priority)}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('a11y.openItem', { name: requirement.title })}
+        onPress={onOpen}
+        style={({ pressed }) => [styles.itemMain, pressed && styles.itemPressed]}>
+        <View style={styles.itemTexts}>
+          <Text
+            style={[styles.itemTitle, requirement.completed && styles.itemTitleDone]}
+            numberOfLines={2}>
+            {requirement.title}
           </Text>
-          {requirement.country_code ? (
-            <CountryFlag code={requirement.country_code} size={13} />
-          ) : null}
-        </View>
-      </View>
 
-      <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-    </Pressable>
+          <View style={styles.itemMeta}>
+            <View style={[styles.dot, { backgroundColor: tone }]} />
+            <Text style={[styles.priority, { color: tone }]}>
+              {priorityLabel(requirement.priority)}
+            </Text>
+            {requirement.country_code ? (
+              <CountryFlag code={requirement.country_code} size={13} />
+            ) : null}
+          </View>
+        </View>
+
+        <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -876,14 +873,6 @@ const styles = StyleSheet.create({
   title: { ...typography.screenTitle, color: colors.text },
   cities: { ...typography.caption, color: colors.textSecondary },
   dates: { ...typography.caption, color: colors.textSecondary },
-  readyCard: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
-  readyTitle: { ...typography.bodyStrong, color: colors.primary },
-  readyText: { ...typography.caption, color: colors.text },
   progressCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -923,6 +912,8 @@ const styles = StyleSheet.create({
   seasonHeadline: { ...typography.caption, color: colors.text, fontWeight: '600' },
   seasonDetail: { ...typography.caption, fontWeight: '600' },
   notice: {
+    marginHorizontal: spacing.xl - spacing.xs,
+    marginTop: spacing.sm,
     ...typography.caption,
     color: colors.text,
     backgroundColor: prioritySoftColors.recommended,
@@ -946,6 +937,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,
+  },
+  itemMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   itemDivided: {
     borderTopWidth: StyleSheet.hairlineWidth,

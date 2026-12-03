@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { CountryFlag } from '@/components/ui/country-flag';
 import { SectionLabel } from '@/components/ui/section-label';
 import { getCountryName } from '@/constants/countries';
-import { catalogCache } from '@/features/trips/data/catalog-cache';
+import { resolveRequirementDetail } from '@/features/trips/data/requirement-text';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
@@ -18,15 +18,11 @@ import {
   type IoniconName,
 } from '@/features/trips/data/checklist-catalog';
 import { buildAffiliateClick } from '@/features/trips/domain/affiliate-click';
-import {
-  describeRequirementScope,
-  resolveRequirementText,
-} from '@/features/trips/domain/requirement-matching';
+import { describeRequirementScope } from '@/features/trips/domain/requirement-matching';
 import { todayISO } from '@/features/trips/domain/trip-status';
 import { getLocale, t } from '@/i18n';
 import {
   affiliateClicksService,
-  requirementCatalogService,
   requirementOffersService,
   tripRequirementsService,
   tripsService,
@@ -50,43 +46,6 @@ import type { RequirementOffer } from '@/types/models';
  */
 const OFFER_PRESS_COOLDOWN_MS = 1000;
 
-/**
- * Título, descrição e nome do grupo no idioma ativo, resolvidos por cima do
- * que já veio gravado (sempre pt-BR). Falha de rede com cache frio não
- * derruba a tela: o item continua com o texto gravado (§8.3/§12 do plano de
- * i18n).
- */
-async function resolveDisplayText(
-  item: TripRequirementWithGroup,
-): Promise<TripRequirementWithGroup> {
-  try {
-    const locale = getLocale();
-    const [catalog, visaRuleNotes] = await Promise.all([
-      catalogCache.get(locale),
-      requirementCatalogService.loadVisaRuleNotes(
-        item.visa_rule_id ? [item.visa_rule_id] : [],
-        locale,
-      ),
-    ]);
-
-    const templates = new Map(catalog.templates.map((template) => [template.id, template]));
-    const groups = new Map(catalog.groups.map((group) => [group.id, group]));
-
-    const translatedGroup = item.group_id ? groups.get(item.group_id) : undefined;
-
-    return {
-      ...item,
-      ...resolveRequirementText(item, { templates, visaRuleNotes }, getCountryName),
-      destination_groups:
-        translatedGroup && item.destination_groups
-          ? { ...item.destination_groups, name: translatedGroup.name }
-          : item.destination_groups,
-    };
-  } catch {
-    return item;
-  }
-}
-
 export default function RequirementDetailScreen() {
   const { requirementId, tripId } = useLocalSearchParams<{
     requirementId: string;
@@ -98,6 +57,8 @@ export default function RequirementDetailScreen() {
   const [requirement, setRequirement] = useState<TripRequirementWithGroup | null>(null);
   const [offers, setOffers] = useState<RequirementOffer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -119,7 +80,7 @@ export default function RequirementDetailScreen() {
     async function load() {
       try {
         const loaded = await tripRequirementsService.getById(requirementId);
-        const item = loaded ? await resolveDisplayText(loaded) : loaded;
+        const item = loaded ? await resolveRequirementDetail(loaded, getLocale()) : loaded;
         if (!active) return;
         setRequirement(item);
 
@@ -128,7 +89,7 @@ export default function RequirementDetailScreen() {
           void loadOffers(item);
         }
       } catch {
-        if (active) setNotice(t('requirement.error.loadRetry'));
+        if (active) setLoadFailed(true);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -162,7 +123,7 @@ export default function RequirementDetailScreen() {
     return () => {
       active = false;
     };
-  }, [requirementId]);
+  }, [requirementId, attempt]);
 
   // Marcar encerra a visita e volta; desmarcar fica, porque quem desmarca está
   // reabrindo o item para reler. A volta só acontece se a escrita der certo.
@@ -201,8 +162,22 @@ export default function RequirementDetailScreen() {
       <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
         <Header onBack={goBack} />
         <View style={styles.centered}>
-          <Text style={styles.emptyTitle}>{t('requirement.notFound')}</Text>
-          <Button label={t('trips.action.backToTrip')} variant="ghost" onPress={goBack} />
+          <Text style={styles.emptyTitle}>
+            {t(loadFailed ? 'requirement.error.loadRetry' : 'requirement.notFound')}
+          </Text>
+          <Button
+            label={t(loadFailed ? 'common.action.retry' : 'trips.action.backToTrip')}
+            variant="ghost"
+            onPress={() => {
+              if (!loadFailed) {
+                goBack();
+                return;
+              }
+              setLoadFailed(false);
+              setIsLoading(true);
+              setAttempt((current) => current + 1);
+            }}
+          />
         </View>
       </SafeAreaView>
     );
@@ -219,10 +194,8 @@ export default function RequirementDetailScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <Header onBack={goBack} />
 
-      {/* Quem responde pela tab bar aqui é o `edges={['bottom']}` do
-          SafeAreaView, porque o rodapé é fixo e precisa ficar acima dela. Com
-          "automatic" o UIKit somaria o mesmo inset de novo no fim da lista,
-          abrindo um vão antes do botão. */}
+      {/* O inset da tab bar já vem do `edges` do SafeAreaView; com "automatic"
+          o UIKit o somaria de novo, abrindo um vão antes do botão. */}
       <ScrollView
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="never"

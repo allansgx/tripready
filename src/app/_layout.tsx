@@ -97,11 +97,8 @@ function AppContent() {
   const { session, isRecovering } = useAuth();
   const { hasPassport, hasLoadError: passportsFailed, refresh: refreshPassports } = usePassports();
 
-  // React Navigation embrulha cada tela em `StaticContainer`, que ignora
-  // re-renderizações do pai quando só os `children` mudam — por isso trocar de
-  // idioma não redesenhava as telas já montadas, só quem assinava por conta
-  // própria (como o seletor de idioma). A `key` força o `Stack` inteiro a
-  // remontar na troca, o mesmo efeito do reload manual que o problema exigia.
+  // `StaticContainer` do React Navigation ignora re-render do pai, então trocar de idioma não
+  // redesenhava as telas montadas. A `key` remonta o `Stack` inteiro.
   const locale = useLocale();
 
   // Chutar "não tem passaporte" mandaria para o cadastro alguém que já tem.

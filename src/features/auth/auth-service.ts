@@ -304,12 +304,8 @@ export const authService = {
   },
 
   /**
-   * O servidor ainda reconhece a sessão guardada no aparelho? `getSession` só
-   * lê o armazenamento local, e o token assinado continua sendo aceito até
-   * expirar — uma conta excluída em outro aparelho entraria no app e só falharia
-   * depois, na primeira escrita.
-   *
-   * Falha de rede responde `true`: ninguém é desconectado por estar offline.
+   * O servidor ainda reconhece a sessão guardada? `getSession` só lê o armazenamento local, e o
+   * token assinado vale até expirar. Falha de rede responde `true`: offline não desconecta.
    */
   async isSessionAlive(): Promise<boolean> {
     const { error } = await supabase.auth.getUser();

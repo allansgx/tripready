@@ -13,9 +13,7 @@ export type LegalDocument = {
 };
 
 /**
- * Documento traduzido: `version` é a versão exibida, igual à do pt-BR;
- * `sourceVersion` registra contra qual versão do pt-BR a tradução foi feita.
- * `legal-version.test.ts` falha quando os dois divergem — é o que impede uma
- * mudança no pt-BR de ficar muda em `en`/`es`.
+ * Documento traduzido. `sourceVersion` é a versão do pt-BR usada na tradução: o teste
+ * `legal-version.test.ts` falha quando diverge, para mudança no pt-BR não passar muda.
  */
 export type TranslatedLegalDocument = LegalDocument & { sourceVersion: string };

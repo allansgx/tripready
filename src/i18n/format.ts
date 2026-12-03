@@ -1,11 +1,9 @@
 import type { Locale } from './locales.ts';
 
 /**
- * Tabelas linguísticas para formatação de data. Ficam separadas de
- * `messages/*` porque não são frases — são índices consultados por posição
- * (`monthNames(locale)[cursor.month]`), e misturar as duas coisas no mesmo
- * dicionário tornaria `completeness.test.ts` inútil para pegar uma chave de
- * frase esquecida.
+ * Tabelas de formatação de data, indexadas por posição (`monthNames(locale)[cursor.month]`).
+ * Separadas de `messages/*` porque não são frases: misturadas, `completeness.test.ts` não
+ * pegaria uma chave de frase esquecida.
  */
 
 const MONTH_NAMES: Record<Locale, readonly string[]> = {
@@ -55,7 +53,7 @@ const MONTH_NAMES: Record<Locale, readonly string[]> = {
 
 /**
  * Primeira letra de cada dia, começando no domingo. `es-ES` começaria na
- * segunda; aceito como perda conhecida — ver o plano de i18n, §5.4.
+ * segunda; aceito como perda conhecida.
  */
 const WEEKDAY_INITIALS: Record<Locale, readonly string[]> = {
   'pt-BR': ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'],

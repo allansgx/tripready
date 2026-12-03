@@ -156,12 +156,19 @@ export async function syncTripReminders(
   await apply(scheduled, getTripNotificationCandidates(trip, requirements));
 }
 
-export async function cancelTripReminders(tripId: string): Promise<void> {
-  const scheduled = (await readScheduled()).filter((item) => item.tripId === tripId);
-
-  for (const item of scheduled) {
+async function cancelWhere(matches: (item: ScheduledReminder) => boolean): Promise<void> {
+  for (const item of (await readScheduled()).filter(matches)) {
     await Notifications.cancelScheduledNotificationAsync(item.id);
   }
+}
+
+export function cancelTripReminders(tripId: string): Promise<void> {
+  return cancelWhere((item) => item.tripId === tripId);
+}
+
+/** Sem sessão não há viagem a lembrar: o aparelho pode passar a outra conta. */
+export function cancelAllTripReminders(): Promise<void> {
+  return cancelWhere(() => true);
 }
 
 /** Distância do "agora" fingido até a partida, para os dois marcos caberem. */
@@ -170,12 +177,8 @@ const PREVIEW_LEAD_DAYS = 30;
 const PREVIEW_SECONDS = [5, 10];
 
 /**
- * Só em `__DEV__`: dispara os lembretes reais da viagem em segundos, para dar
- * para conferir a experiência sem esperar dias. O "agora" recuado faz os dois
- * marcos entrarem; o conteúdo é o mesmo que chegaria na data certa.
- *
- * Não carrega `key` nem `signature`, então `readScheduled` o ignora e a
- * reconciliação não o confunde com um lembrete de verdade.
+ * Só em `__DEV__`: dispara os lembretes reais em segundos. Sem `key` nem `signature`,
+ * `readScheduled` o ignora e a reconciliação não o confunde com um lembrete de verdade.
  */
 export async function scheduleReminderPreview(
   trip: ReminderTrip,

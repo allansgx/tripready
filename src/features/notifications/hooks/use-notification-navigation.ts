@@ -5,12 +5,8 @@ import { useEffect, useRef } from 'react';
 import { readTripId } from '@/features/notifications/data/reminder-scheduler';
 
 /**
- * Leva o toque na notificação até a checklist da viagem. `useLastNotificationResponse`
- * cobre os dois casos — app aberto e app fechado, quando o toque é justamente o
- * que trouxe a pessoa de volta.
- *
- * Precisa ser montado dentro de `(app)`: as rotas de viagem só existem com
- * sessão e passaporte, e navegar antes disso não acharia o destino.
+ * Leva o toque na notificação à checklist da viagem, com o app aberto ou fechado
+ * (`useLastNotificationResponse`). Montar dentro de `(app)`: as rotas de viagem exigem sessão.
  */
 export function useNotificationNavigation(): void {
   const router = useRouter();

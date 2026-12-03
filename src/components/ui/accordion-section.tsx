@@ -22,10 +22,8 @@ type AccordionSectionProps = {
 };
 
 /**
- * Seção recolhível da checklist: cabeçalho sempre visível, conteúdo por baixo.
- *
- * A altura não é medida à mão: `LayoutAnimation` anima a mudança de layout que
- * a própria montagem do corpo provoca.
+ * Seção recolhível da checklist. `LayoutAnimation` anima a mudança de layout que a montagem do
+ * corpo provoca, então a altura não é medida à mão.
  */
 export function AccordionSection({
   title,

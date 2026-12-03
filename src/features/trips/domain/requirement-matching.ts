@@ -828,7 +828,7 @@ export type TranslatedTemplate = { title: string; description: string | null };
 
 /**
  * O catálogo traduzido de que a leitura precisa: só o que a tela já carregou —
- * nunca dispara requisição por conta própria (§5.5 do plano de i18n).
+ * nunca dispara requisição por conta própria.
  */
 export type DisplayCatalog = {
   templates: ReadonlyMap<string, TranslatedTemplate>;
@@ -846,11 +846,9 @@ export type DisplayableRequirement = {
 };
 
 /**
- * Texto do item no idioma ativo (§8.3 do plano de i18n): observação de visto
- * traduzida, senão o template traduzido, senão o que ficou gravado em
- * `trip_requirements` — que nunca falta, porque a gravação sempre grava pt-BR.
- * Item sem `template_id` (criado à mão) ou fora do catálogo em cache usa
- * sempre o texto gravado.
+ * Texto do item no idioma ativo: observação de visto traduzida, senão o
+ * template traduzido, senão o gravado em `trip_requirements` (sempre pt-BR).
+ * Item sem `template_id` ou fora do catálogo em cache usa o gravado.
  */
 export function resolveRequirementText(
   item: DisplayableRequirement,

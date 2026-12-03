@@ -56,12 +56,8 @@ export async function resolveChecklist(input: ChecklistInput): Promise<ResolvedR
 }
 
 /**
- * Troca o passaporte-base de uma viagem e acerta a checklist junto. Devolve o
- * que mudou em números — quem escreve a frase é a tela.
- *
- * `expectedCountryCode` é o passaporte que a tela leu: a função no banco recusa
- * a troca se ele já mudou em outro lugar, em vez de aplicar uma diferença
- * calculada sobre dado velho.
+ * Troca o passaporte-base e acerta a checklist junto; devolve o que mudou em números.
+ * `expectedCountryCode` é o que a tela leu: se já mudou em outro lugar, o banco recusa a troca.
  */
 export async function changeTripPassport(input: {
   tripId: string;

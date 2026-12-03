@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -35,27 +35,14 @@ import {
   checkTripLimits,
   MAX_TRIP_COUNTRIES,
   MAX_TRIP_DURATION_DAYS,
-  type TripLimitIssue,
+  MAX_TRIP_NAME_LENGTH,
 } from '@/features/trips/domain/trip-limits';
 import { getTripStatus } from '@/features/trips/domain/trip-status';
+import { useDiscardGuard } from '@/features/trips/hooks/use-discard-guard';
 import { useTripDraft } from '@/features/trips/hooks/use-trip-draft';
 import { t } from '@/i18n';
 import { isPassportChangeConflict, tripsService } from '@/services';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
-
-const LIMIT_MESSAGE_MAX: Partial<Record<TripLimitIssue, number>> = {
-  countries: MAX_TRIP_COUNTRIES,
-  duration: MAX_TRIP_DURATION_DAYS,
-};
-
-/** Frase do limite estourado; nula quando a viagem está dentro deles. */
-function limitMessage(issue: TripLimitIssue | null): string | null {
-  if (!issue) return null;
-  return formatTripLimitMessage(issue, LIMIT_MESSAGE_MAX[issue]);
-}
-
-/** O nome cabe no card da lista e no destaque da Home; acima disso, não cabe. */
-const NAME_MAX_LENGTH = 60;
 
 /**
  * "Editar viagem": tela única com as mesmas seções e o mesmo `useTripDraft` do
@@ -79,6 +66,8 @@ export default function EditTripScreen() {
 
   const [baseline, setBaseline] = useState<TripEditBaseline | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [missing, setMissing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [pickingCountries, setPickingCountries] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -99,7 +88,11 @@ export default function EditTripScreen() {
     tripsService
       .getDetail(tripId)
       .then((detail) => {
-        if (!active || !detail) return;
+        if (!active) return;
+        if (!detail) {
+          setMissing(true);
+          return;
+        }
 
         hydrate({
           name: detail.name,
@@ -120,7 +113,7 @@ export default function EditTripScreen() {
         });
       })
       .catch(() => {
-        if (active) setNotice(t('trip.edit.error.loadRetry'));
+        if (active) setLoadFailed(true);
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -141,28 +134,26 @@ export default function EditTripScreen() {
   // não marcou nada.
   function selectCountry(country: Country) {
     if (!canAddCountry(draft.countryCodes, country.code)) {
-      setNotice(formatTripLimitMessage('countries', MAX_TRIP_COUNTRIES));
+      setNotice(formatTripLimitMessage('countries'));
       return;
     }
     setNotice(null);
     toggleCountry(country.code);
   }
 
-  const close = useCallback(() => {
-    if (!isDirty) {
-      router.back();
-      return;
-    }
+  useEffect(() => {
+    if (!saved) return;
 
-    showDialog(t('trip.edit.discardConfirm.title'), t('trip.edit.discardConfirm.message'), [
-      { text: t('trip.edit.discardConfirm.continue'), style: 'cancel' },
-      {
-        text: t('trip.edit.discardConfirm.discard'),
-        style: 'destructive',
-        onPress: () => router.back(),
-      },
-    ]);
-  }, [isDirty, router]);
+    const timer = setTimeout(() => router.back(), 900);
+    return () => clearTimeout(timer);
+  }, [saved, router]);
+
+  useDiscardGuard(isDirty && !saved, {
+    title: t('trip.edit.discardConfirm.title'),
+    message: t('trip.edit.discardConfirm.message'),
+    keep: t('trip.edit.discardConfirm.continue'),
+    discard: t('trip.edit.discardConfirm.discard'),
+  });
 
   /**
    * A troca vale na hora, e não no "Salvar": ela reescreve a checklist, e um
@@ -219,7 +210,7 @@ export default function EditTripScreen() {
     // Última barreira antes de gravar: editar não pode levar a viagem para fora
     // dos limites.
     if (!limits.isValid) {
-      setNotice(limitMessage(limits.issue));
+      setNotice(formatTripLimitMessage(limits.issue));
       return;
     }
 
@@ -234,7 +225,6 @@ export default function EditTripScreen() {
         draft.passportCountryCode,
       );
       setSaved(true);
-      setTimeout(() => router.back(), 900);
     } catch {
       setNotice(t('trip.edit.error.saveRetry'));
       setBusy(false);
@@ -247,6 +237,31 @@ export default function EditTripScreen() {
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.hint}>{t('trip.edit.loading')}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (missing || loadFailed) {
+    return (
+      <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+        <View style={styles.centered}>
+          <Text style={styles.hint}>
+            {t(missing ? 'trips.detail.notFound' : 'trip.edit.error.loadRetry')}
+          </Text>
+          <Button
+            label={t(missing ? 'common.action.close' : 'common.action.retry')}
+            variant="ghost"
+            onPress={() => {
+              if (missing) {
+                router.back();
+                return;
+              }
+              setLoadFailed(false);
+              setIsLoading(true);
+              setReload((current) => current + 1);
+            }}
+          />
         </View>
       </SafeAreaView>
     );
@@ -298,7 +313,7 @@ export default function EditTripScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.action.close')}
           hitSlop={12}
-          onPress={close}
+          onPress={() => router.back()}
           style={styles.headerButton}>
           <Ionicons name="close" size={22} color={colors.text} />
         </Pressable>
@@ -327,7 +342,7 @@ export default function EditTripScreen() {
               onChangeText={changeName}
               placeholder={t('trip.edit.name.placeholder')}
               returnKeyType="done"
-              maxLength={NAME_MAX_LENGTH}
+              maxLength={MAX_TRIP_NAME_LENGTH}
               selectTextOnFocus
             />
           </View>
@@ -400,7 +415,7 @@ export default function EditTripScreen() {
             <Text style={styles.hint}>
               {limits.isValid
                 ? t('trip.limit.durationHint', { max: MAX_TRIP_DURATION_DAYS })
-                : limitMessage(limits.issue)}
+                : formatTripLimitMessage(limits.issue)}
             </Text>
           </View>
         </ScrollView>

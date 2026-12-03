@@ -1,7 +1,5 @@
-// Caminho relativo com extensão, e não o alias `@/`: este módulo é carregado
-// direto pelo `node --test`, que resolve pelo arquivo real. `textKey`, e não
-// `text`, pela mesma razão: nada aqui pode depender de `src/i18n/index.ts`
-// (que importa `expo-localization`) — a tela resolve `t(tip.textKey)`.
+// Caminho relativo com extensão e `textKey` em vez de `text`: o `node --test` carrega este módulo
+// e não pode depender de `src/i18n/index.ts`; a tela resolve `t(tip.textKey)`.
 import type { MessageKey } from '../../../i18n/messages/pt-BR.ts';
 
 export type TravelTip = {

@@ -1,11 +1,8 @@
 /**
- * Tradução para inglês. Rascunho gerado a partir do texto canônico pt-BR
- * (`./pt-BR.ts`), sem valor jurídico até revisão humana — §15.2 do plano de
- * i18n. `sourceVersion` registra contra qual `version` do pt-BR esta tradução
- * foi feita; `legal-version.test.ts` falha quando divergem.
+ * Tradução para inglês, rascunho sem valor jurídico até revisão humana. `sourceVersion` é a
+ * `version` do pt-BR usada; `legal-version.test.ts` falha quando divergem.
  */
-// Caminho relativo, e não o alias `@/`: este módulo é carregado tanto pelo
-// Metro (app) quanto pelo Node puro (`npm run site`), que não conhece alias.
+// Caminho relativo: este módulo também roda no Node puro (`npm run site`), que não conhece `@/`.
 import { LEGAL_IDENTITY } from './identity.ts';
 import type { TranslatedLegalDocument } from './types.ts';
 
