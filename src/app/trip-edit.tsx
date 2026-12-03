@@ -141,6 +141,13 @@ export default function EditTripScreen() {
     toggleCountry(country.code);
   }
 
+  useEffect(() => {
+    if (!saved) return;
+
+    const timer = setTimeout(() => router.back(), 900);
+    return () => clearTimeout(timer);
+  }, [saved, router]);
+
   useDiscardGuard(isDirty && !saved, {
     title: t('trip.edit.discardConfirm.title'),
     message: t('trip.edit.discardConfirm.message'),
@@ -218,7 +225,6 @@ export default function EditTripScreen() {
         draft.passportCountryCode,
       );
       setSaved(true);
-      setTimeout(() => router.back(), 900);
     } catch {
       setNotice(t('trip.edit.error.saveRetry'));
       setBusy(false);
