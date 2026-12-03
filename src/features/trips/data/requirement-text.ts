@@ -1,18 +1,19 @@
 import { getCountryName } from '@/constants/countries';
 import { catalogCache } from '@/features/trips/data/catalog-cache';
+import { loadVisaRuleNotesCached } from '@/features/trips/data/visa-notes-cache';
 import {
   resolveRequirementText,
   type DisplayableRequirement,
 } from '@/features/trips/domain/requirement-matching';
 import type { Locale } from '@/i18n/locales';
-import { requirementCatalogService, type TripRequirementWithGroup } from '@/services';
+import type { TripRequirementWithGroup } from '@/services';
 
 async function loadSources(items: readonly DisplayableRequirement[], locale: Locale) {
   const visaRuleIds = items.flatMap((item) => (item.visa_rule_id ? [item.visa_rule_id] : []));
 
   const [catalog, visaRuleNotes] = await Promise.all([
     catalogCache.get(locale),
-    requirementCatalogService.loadVisaRuleNotes(visaRuleIds, locale),
+    loadVisaRuleNotesCached(visaRuleIds, locale),
   ]);
 
   const templates = new Map(catalog.templates.map((template) => [template.id, template]));
