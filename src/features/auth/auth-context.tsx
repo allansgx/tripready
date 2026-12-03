@@ -9,7 +9,7 @@ import {
   authService,
   createSessionFromUrl,
 } from '@/features/auth/auth-service';
-import { cancelAllTripReminders } from '@/features/notifications/data/reminder-scheduler';
+import { clearLocalData } from '@/features/auth/clear-local-data';
 import { seedLocaleChoice } from '@/i18n';
 import { supabase } from '@/lib/supabase/client';
 import { profilesService } from '@/services';
@@ -107,7 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // marcar isso, o guard de `(app)` a trata como login normal e libera o
       // app inteiro no meio do fluxo.
       if (event === 'PASSWORD_RECOVERY') setIsRecovering(true);
-      if (event === 'SIGNED_OUT') void cancelAllTripReminders().catch(() => {});
+      if (event === 'SIGNED_OUT') void clearLocalData();
       setSession(nextSession);
     });
 

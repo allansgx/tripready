@@ -451,6 +451,39 @@ export const messages = {
   'trips.checklist.loading': 'Abrindo sua checklist...',
   'trips.checklist.loadRetry': 'Sua conexão oscilou. Toque em atualizar para ver a checklist.',
   'trips.checklist.toggleRetry': 'Sua conexão oscilou. Toque no item de novo para salvar.',
+  'offline.title': 'Sem conexão',
+  'offline.notice': 'Sem conexão. Mostrando o que foi salvo em {date}.',
+  'offline.pending': {
+    one: '{count} marcação será enviada quando a conexão voltar.',
+    other: '{count} marcações serão enviadas quando a conexão voltar.',
+  },
+  'offline.needsConnection':
+    'Conecte-se à internet para fazer esta alteração. O que você já salvou continua aqui.',
+  'trips.review.badge': 'Informações de entrada atualizadas',
+  'trips.review.banner': 'As informações de entrada de {countries} foram atualizadas.',
+  'trips.review.bannerGeneric': 'As informações de entrada desta viagem foram atualizadas.',
+  'trips.review.action': 'Ver o que mudou',
+  'trips.review.title': 'Atualizar a checklist?',
+  'trips.review.inserted': {
+    one: '{count} item novo na checklist.',
+    other: '{count} itens novos na checklist.',
+  },
+  'trips.review.updated': {
+    one: '{count} item com informação atualizada.',
+    other: '{count} itens com informação atualizada.',
+  },
+  'trips.review.removed': {
+    one: '{count} item que não se aplica mais será removido.',
+    other: '{count} itens que não se aplicam mais serão removidos.',
+  },
+  'trips.review.verified': {
+    one: '{count} item que você já verificou mudou. Confira de novo.',
+    other: '{count} itens que você já verificou mudaram. Confira de novo.',
+  },
+  'trips.review.apply': 'Atualizar checklist',
+  'trips.review.later': 'Agora não',
+  'trips.review.done': 'Checklist atualizada.',
+  'trips.review.error': 'Não deu para atualizar agora. Confira a conexão e tente de novo.',
   'a11y.trips.menuOptions': 'Opções da viagem',
   'trips.checklist.empty': 'Sua checklist aparece aqui assim que ficar pronta.',
   'trips.checklist.itemCount': { one: '{count} item', other: '{count} itens' },
@@ -593,6 +626,8 @@ export const messages = {
     other: 'Você tem {count} itens recomendados para dar uma olhada.',
   },
   'reminder.eve.genericBody': 'Faça uma última revisão da sua checklist antes de viajar.',
+  'reminder.pending.review':
+    'As informações de entrada da sua viagem mudaram. Revise a checklist antes de viajar.',
   'reminder.channelName': 'Lembretes de viagem',
 
   'reminder.optIn.title': 'Quer receber lembretes desta viagem?',

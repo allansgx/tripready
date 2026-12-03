@@ -262,3 +262,28 @@ test('notificação alheia não entra no diff e é preservada pelo escopo', () =
   assert.deepEqual(diff.toCancel, []);
   assert.equal(diff.toSchedule.length, 1);
 });
+
+test('a véspera cita a revisão pendente, mesmo sem obrigatório por fazer', () => {
+  const reminders = getTripNotificationCandidates(trip(IN_1_DAY), ALL_REQUIRED_DONE, NOW, {
+    reviewPending: true,
+  });
+
+  assert.deepEqual(find(reminders, 'eve')?.pending, { kind: 'review' });
+});
+
+test('a revisão pendente não cria lembrete aos sete dias', () => {
+  const reminders = getTripNotificationCandidates(trip(IN_7_DAYS), ALL_REQUIRED_DONE, NOW, {
+    reviewPending: true,
+  });
+
+  assert.equal(find(reminders, 'approaching'), null);
+});
+
+test('resolver a revisão muda a assinatura e reagenda a véspera', () => {
+  const withReview = getTripNotificationCandidates(trip(IN_1_DAY), PENDING_REQUIRED, NOW, {
+    reviewPending: true,
+  });
+  const without = getTripNotificationCandidates(trip(IN_1_DAY), PENDING_REQUIRED, NOW);
+
+  assert.notEqual(find(withReview, 'eve')?.signature, find(without, 'eve')?.signature);
+});

@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { useAuth } from '@/features/auth/auth-context';
+import { passportsCache } from '@/features/passports/passports-cache';
 import { t } from '@/i18n';
 import { passportsService } from '@/services';
 import type { Passport } from '@/types/models';
@@ -75,7 +76,9 @@ export function PassportsProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (!userId) return;
-    setState({ userId, rows: await passportsService.listByUser(userId) });
+    const rows = await passportsService.listByUser(userId);
+    void passportsCache.write(userId, rows);
+    setState({ userId, rows });
   }, [userId]);
 
   useEffect(() => {
@@ -105,10 +108,13 @@ export function PassportsProvider({ children }: { children: ReactNode }) {
     passportsService
       .listByUser(userId)
       .then((rows) => {
+        void passportsCache.write(userId, rows);
         if (active) setState({ userId, rows });
       })
-      .catch(() => {
-        if (active) setState({ userId, failed: true });
+      .catch(async () => {
+        // Sem rede, os do último acesso: o app abre em vez de pedir conexão.
+        const saved = await passportsCache.read(userId);
+        if (active) setState(saved ? { userId, rows: saved } : { userId, failed: true });
       });
 
     return () => {

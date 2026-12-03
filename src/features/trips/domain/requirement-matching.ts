@@ -521,7 +521,7 @@ function needsContentUpdate(
   return current.visa_rule_id !== desired.visa_rule_id;
 }
 
-function contentUpdate(id: string, desired: ResolvedRequirement): RequirementContentUpdate {
+export function contentUpdate(id: string, desired: ResolvedRequirement): RequirementContentUpdate {
   return {
     id,
     visa_rule_id: desired.visa_rule_id,

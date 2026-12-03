@@ -47,15 +47,18 @@ const TITLE_KEY: Record<ReminderKind, MessageKey> = {
   eve: 'reminder.eve.title',
 };
 
-const PENDING_BODY_KEY: Record<'required' | 'recommended', MessageKey> = {
+const PENDING_BODY_KEY = {
   required: 'reminder.pending.required',
   recommended: 'reminder.pending.recommended',
-};
+  review: 'reminder.pending.review',
+} as const satisfies Record<string, MessageKey>;
 
 /** Resolve o conteúdo do lembrete no idioma ativo, a partir do descritor puro do domínio. */
 function resolveContent(reminder: TripReminder): { title: string; body: string } {
   const body = reminder.pending
-    ? t(PENDING_BODY_KEY[reminder.pending.kind], { count: reminder.pending.count })
+    ? t(PENDING_BODY_KEY[reminder.pending.kind], {
+        count: 'count' in reminder.pending ? reminder.pending.count : 0,
+      })
     : t('reminder.eve.genericBody');
 
   return { title: t(TITLE_KEY[reminder.kind]), body };
@@ -133,13 +136,21 @@ type TripWithRequirements = ReminderTrip & {
  * Reconcilia a agenda inteira. Lembrete de viagem que saiu da lista — excluída,
  * concluída ou distante demais — não encontra correspondente e é cancelado.
  */
-export async function syncAllTripReminders(trips: readonly TripWithRequirements[]): Promise<void> {
+export async function syncAllTripReminders(
+  trips: readonly TripWithRequirements[],
+  reviewTripIds: ReadonlySet<string> = new Set(),
+): Promise<void> {
   if (!(await hasReminderPermission())) return;
 
   // Item superado não é pendência: lembrar de um visto que deixou de valer
   // manda a pessoa resolver o que não existe mais.
   const desired = selectTripsForReminders(trips).flatMap((trip) =>
-    getTripNotificationCandidates(trip, activeRequirements(trip.trip_requirements ?? [])),
+    getTripNotificationCandidates(
+      trip,
+      activeRequirements(trip.trip_requirements ?? []),
+      new Date(),
+      { reviewPending: reviewTripIds.has(trip.id) },
+    ),
   );
 
   await apply(await readScheduled(), desired);
@@ -149,11 +160,15 @@ export async function syncAllTripReminders(trips: readonly TripWithRequirements[
 export async function syncTripReminders(
   trip: ReminderTrip,
   requirements: readonly ProgressItem[],
+  reviewPending = false,
 ): Promise<void> {
   if (!(await hasReminderPermission())) return;
 
   const scheduled = (await readScheduled()).filter((item) => item.tripId === trip.id);
-  await apply(scheduled, getTripNotificationCandidates(trip, requirements));
+  await apply(
+    scheduled,
+    getTripNotificationCandidates(trip, requirements, new Date(), { reviewPending }),
+  );
 }
 
 async function cancelWhere(matches: (item: ScheduledReminder) => boolean): Promise<void> {

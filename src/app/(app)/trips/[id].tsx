@@ -19,6 +19,7 @@ import { CountryFlag } from '@/components/ui/country-flag';
 import { showDialog } from '@/components/ui/dialog';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { getCountryName } from '@/constants/countries';
+import { useAuth } from '@/features/auth/auth-context';
 import { ReminderOptInCard } from '@/features/notifications/components/reminder-opt-in-card';
 import {
   canAskForReminders,
@@ -37,6 +38,11 @@ import {
 import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
 import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
+import { setRequirementCompleted } from '@/features/trips/data/set-completed';
+import { applyRuleReview } from '@/features/trips/data/apply-rule-review';
+import { OfflineNotice } from '@/features/trips/components/offline-notice';
+import { useTrips } from '@/features/trips/hooks/use-trips';
+import { loadTripDetail } from '@/features/trips/data/trip-detail';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
@@ -51,7 +57,12 @@ import {
   nextPendingCategory,
   tripSeasons,
 } from '@/features/trips/domain/requirement-matching';
-import { formatTripDates, summarizeTripSeasons } from '@/features/trips/domain/trip-format';
+import {
+  formatRuleReviewBanner,
+  formatRuleReviewSummary,
+  formatTripDates,
+  summarizeTripSeasons,
+} from '@/features/trips/domain/trip-format';
 import { computeTripProgress, type TripProgress } from '@/features/trips/domain/trip-progress';
 import { needsEntryRulesReview } from '@/features/trips/domain/trip-passport';
 import { getTripStatus } from '@/features/trips/domain/trip-status';
@@ -59,7 +70,7 @@ import { destinationsWithoutVerifiedRule } from '@/features/trips/domain/visa-co
 import { getLocale, t } from '@/i18n';
 import { formatList } from '@/i18n/format';
 import { layoutTransition, SECTION_TOGGLE_MS, useReduceMotion } from '@/lib/animation';
-import { tripRequirementsService, tripsService, type TripRequirementWithGroup } from '@/services';
+import { tripsService, type TripRequirementWithGroup } from '@/services';
 import {
   colors,
   priorityColors,
@@ -96,6 +107,10 @@ export default function TripChecklistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const navigation = useNavigation();
+  const { user } = useAuth();
+  const userId = user?.id ?? '';
+  const { isOffline, lastSyncedAt, pendingCount, reviews } = useTrips();
+  const review = id ? (reviews[id] ?? null) : null;
   const { passports } = usePassports();
 
   // `router.canGoBack()` enxerga a árvore inteira e podia levar para outra aba.
@@ -171,6 +186,10 @@ export default function TripChecklistScreen() {
   /** A viagem no formato que o agendador espera. */
   const reminderTrip = { id: id ?? '', start_date: range.start, end_date: range.end };
 
+  function showOfflineDialog() {
+    showDialog(t('offline.title'), t('offline.needsConnection'));
+  }
+
   /** Menu ••• : edição e exclusão ficam separadas, como ações distintas. */
   function openMenu() {
     if (!id) return;
@@ -178,9 +197,16 @@ export default function TripChecklistScreen() {
     showDialog(name, undefined, [
       {
         text: t('trips.action.edit'),
-        onPress: () => router.push({ pathname: '/trip-edit', params: { tripId: id } }),
+        onPress: () =>
+          isOffline
+            ? showOfflineDialog()
+            : router.push({ pathname: '/trip-edit', params: { tripId: id } }),
       },
-      { text: t('trips.action.delete'), style: 'destructive', onPress: confirmDelete },
+      {
+        text: t('trips.action.delete'),
+        style: 'destructive',
+        onPress: () => (isOffline ? showOfflineDialog() : confirmDelete()),
+      },
       // Some do build de produção junto com o `__DEV__`.
       ...(__DEV__ ? [{ text: t('trips.menu.testReminders'), onPress: previewReminders }] : []),
       { text: t('common.action.cancel'), style: 'cancel' },
@@ -236,7 +262,7 @@ export default function TripChecklistScreen() {
     if (!id) return;
 
     try {
-      const detail = await tripsService.getDetail(id);
+      const detail = await loadTripDetail(userId, id);
       if (!detail) {
         setPhase('missing');
         return;
@@ -266,7 +292,7 @@ export default function TripChecklistScreen() {
       setPhase((current) => (current === 'ready' ? current : 'failed'));
       setNotice(t('trips.checklist.loadRetry'));
     }
-  }, [id]);
+  }, [id, userId]);
 
   // Recarrega ao voltar da edição da viagem ou do detalhe de um item.
   useFocusEffect(
@@ -274,6 +300,30 @@ export default function TripChecklistScreen() {
       void load();
     }, [load]),
   );
+
+  function confirmReview() {
+    if (!id || !review) return;
+    if (isOffline) {
+      showOfflineDialog();
+      return;
+    }
+
+    showDialog(t('trips.review.title'), formatRuleReviewSummary(review), [
+      { text: t('trips.review.later'), style: 'cancel' },
+      {
+        text: t('trips.review.apply'),
+        onPress: async () => {
+          try {
+            await applyRuleReview(id, review);
+            await load();
+            setNotice(t('trips.review.done'));
+          } catch {
+            setNotice(t('trips.review.error'));
+          }
+        },
+      },
+    ]);
+  }
 
   // O filtro é refeito em cada derivação em vez de virar um memo compartilhado:
   // o React Compiler não preserva a memoização de um array que atravessa várias
@@ -334,7 +384,7 @@ export default function TripChecklistScreen() {
     setOptInBusy(true);
     try {
       if (await requestReminderPermission()) {
-        await syncTripReminders(reminderTrip, activeRequirements(requirements));
+        await syncTripReminders(reminderTrip, activeRequirements(requirements), review !== null);
       }
     } catch {
       // Nada a dizer: o app funciona igual sem lembrete.
@@ -466,12 +516,13 @@ export default function TripChecklistScreen() {
     if (next) void advanceAfterCompleting(requirement.category, activeRequirements(updated));
 
     try {
-      await tripRequirementsService.setCompleted(requirement.id, next);
-      markTripsStale();
+      await setRequirementCompleted(userId, requirement.id, next);
 
       // Aqui, e não só ao voltar para a lista: marcar o último obrigatório
       // cancela o lembrete de pendência no ato.
-      void syncTripReminders(reminderTrip, activeRequirements(updated)).catch(() => {});
+      void syncTripReminders(reminderTrip, activeRequirements(updated), review !== null).catch(
+        () => {},
+      );
     } catch {
       commitRequirements(
         requirementsRef.current.map((item) =>
@@ -529,6 +580,20 @@ export default function TripChecklistScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {review ? (
+        <View style={styles.review}>
+          <Text style={styles.reviewBannerText}>{formatRuleReviewBanner(review)}</Text>
+          <Button label={t('trips.review.action')} variant="ghost" onPress={confirmReview} />
+        </View>
+      ) : null}
+      {isOffline ? (
+        <OfflineNotice
+          style={styles.offline}
+          savedAt={lastSyncedAt}
+          pendingCount={pendingCount}
+          onRetry={() => void load()}
+        />
+      ) : null}
 
       {/* "automatic": sem isso o fim da lista fica sob a tab bar flutuante do iOS. */}
       <ScrollView
@@ -911,6 +976,22 @@ const styles = StyleSheet.create({
   seasonTexts: { flex: 1, gap: 2 },
   seasonHeadline: { ...typography.caption, color: colors.text, fontWeight: '600' },
   seasonDetail: { ...typography.caption, fontWeight: '600' },
+  review: {
+    marginHorizontal: spacing.xl - spacing.xs,
+    marginTop: spacing.sm,
+    backgroundColor: prioritySoftColors.recommended,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  reviewBannerText: {
+    ...typography.caption,
+    color: colors.text,
+  },
+  offline: {
+    marginHorizontal: spacing.xl - spacing.xs,
+    marginTop: spacing.sm,
+  },
   notice: {
     marginHorizontal: spacing.xl - spacing.xs,
     marginTop: spacing.sm,

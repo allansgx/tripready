@@ -451,6 +451,39 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'trips.checklist.loading': 'Abriendo tu lista...',
   'trips.checklist.loadRetry': 'Tu conexión falló. Toca actualizar para ver la lista.',
   'trips.checklist.toggleRetry': 'Tu conexión falló. Toca el elemento de nuevo para guardar.',
+  'offline.title': 'Sin conexión',
+  'offline.notice': 'Sin conexión. Mostrando lo guardado el {date}.',
+  'offline.pending': {
+    one: '{count} marca se enviará cuando vuelva la conexión.',
+    other: '{count} marcas se enviarán cuando vuelva la conexión.',
+  },
+  'offline.needsConnection':
+    'Conéctate a internet para hacer este cambio. Lo que ya guardaste sigue aquí.',
+  'trips.review.badge': 'Información de entrada actualizada',
+  'trips.review.banner': 'La información de entrada de {countries} fue actualizada.',
+  'trips.review.bannerGeneric': 'La información de entrada de este viaje fue actualizada.',
+  'trips.review.action': 'Ver qué cambió',
+  'trips.review.title': '¿Actualizar la lista?',
+  'trips.review.inserted': {
+    one: '{count} elemento nuevo en la lista.',
+    other: '{count} elementos nuevos en la lista.',
+  },
+  'trips.review.updated': {
+    one: '{count} elemento con información actualizada.',
+    other: '{count} elementos con información actualizada.',
+  },
+  'trips.review.removed': {
+    one: '{count} elemento que ya no aplica será eliminado.',
+    other: '{count} elementos que ya no aplican serán eliminados.',
+  },
+  'trips.review.verified': {
+    one: '{count} elemento que ya verificaste cambió. Revísalo de nuevo.',
+    other: '{count} elementos que ya verificaste cambiaron. Revísalos de nuevo.',
+  },
+  'trips.review.apply': 'Actualizar lista',
+  'trips.review.later': 'Ahora no',
+  'trips.review.done': 'Lista actualizada.',
+  'trips.review.error': 'No pudimos actualizarla ahora. Revisa tu conexión e inténtalo de nuevo.',
   'a11y.trips.menuOptions': 'Opciones del viaje',
   'trips.checklist.empty': 'Tu lista aparece aquí en cuanto esté lista.',
   'trips.checklist.itemCount': { one: '{count} elemento', other: '{count} elementos' },
@@ -593,6 +626,8 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
     other: 'Tienes {count} elementos recomendados para revisar.',
   },
   'reminder.eve.genericBody': 'Haz una última revisión de tu lista antes de viajar.',
+  'reminder.pending.review':
+    'La información de entrada de tu viaje cambió. Revisa tu lista antes de viajar.',
   'reminder.channelName': 'Recordatorios de viaje',
 
   'reminder.optIn.title': '¿Quieres recibir recordatorios de este viaje?',
