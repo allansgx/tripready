@@ -3,8 +3,10 @@ import { AppState, type AppStateStatus, type NativeEventSubscription } from 'rea
 
 import { syncAllTripReminders } from '@/features/notifications/data/reminder-scheduler';
 import { flushCompletions, pendingCompletions } from '@/features/trips/data/completion-outbox';
+import { findRuleReview } from '@/features/trips/data/rule-review';
 import { tripsCache } from '@/features/trips/data/trips-cache';
 import { applyPendingCompletions } from '@/features/trips/domain/completion-outbox';
+import type { RuleReview } from '@/features/trips/domain/rule-review';
 import { tripsService, type TripWithRelations } from '@/services';
 
 export type TripsSnapshot =
@@ -18,6 +20,8 @@ export type TripsSnapshot =
       offline: boolean;
       /** Marcações feitas sem rede que ainda não chegaram ao servidor. */
       pending: number;
+      /** Viagens cuja checklist já não bate com as regras de hoje, por id. */
+      reviews: Record<string, RuleReview>;
     }
   | { userId: string; status: 'failed' }
   | null;
@@ -25,6 +29,8 @@ export type TripsSnapshot =
 let snapshot: TripsSnapshot = null;
 let freshFor: string | null = null;
 let latestRequest = 0;
+// Uma checagem por viagem e por versão dela: sem isso, cada carga refaria a consulta do catálogo.
+const reviewed = new Set<string>();
 const listeners = new Set<() => void>();
 let foreground: NativeEventSubscription | null = null;
 let connection: { remove: () => void } | null = null;
@@ -62,6 +68,7 @@ export function subscribeTrips(listener: () => void): () => void {
     // é buscada de novo, e nada da sessão anterior aparece.
     latestRequest++;
     freshFor = null;
+    reviewed.clear();
     snapshot = null;
   };
 }
@@ -81,6 +88,7 @@ async function hydrateFromCache(userId: string, request: number): Promise<void> 
     savedAt: cached.savedAt,
     offline: false,
     pending: (await pendingCompletions(userId)).length,
+    reviews: {},
   });
 }
 
@@ -104,11 +112,20 @@ export async function loadTrips(userId: string): Promise<void> {
     }));
     if (request !== latestRequest) return;
     const savedAt = Date.now();
-    publish({ userId, status: 'ready', rows, savedAt, offline: false, pending: pending.length });
+    publish({
+      userId,
+      status: 'ready',
+      rows,
+      savedAt,
+      offline: false,
+      pending: pending.length,
+      reviews: snapshot?.userId === userId && snapshot.status === 'ready' ? snapshot.reviews : {},
+    });
     void tripsCache.write(userId, rows, savedAt);
 
     // Reconciliação completa: é aqui que lembrete de viagem excluída some.
     void syncAllTripReminders(rows).catch(() => {});
+    void reviewTrips(userId, rows, request);
   } catch {
     await hydration;
     if (request !== latestRequest) return;
@@ -120,6 +137,39 @@ export async function loadTrips(userId: string): Promise<void> {
     }
     publish({ userId, status: 'failed' });
   }
+}
+
+function setReview(userId: string, tripId: string, review: RuleReview | null): void {
+  if (snapshot?.status !== 'ready' || snapshot.userId !== userId) return;
+
+  const { [tripId]: _removed, ...rest } = snapshot.reviews;
+  publish({ ...snapshot, reviews: review ? { ...rest, [tripId]: review } : rest });
+}
+
+// Uma viagem por vez e sem bloquear a lista; falha de rede não marca como vista.
+async function reviewTrips(
+  userId: string,
+  rows: TripWithRelations[],
+  request: number,
+): Promise<void> {
+  for (const trip of rows) {
+    const key = `${trip.id}:${trip.updated_at}`;
+    if (reviewed.has(key)) continue;
+    reviewed.add(key);
+
+    try {
+      const review = await findRuleReview(trip);
+      if (request !== latestRequest) return;
+      setReview(userId, trip.id, review);
+    } catch {
+      reviewed.delete(key);
+    }
+  }
+}
+
+/** Depois de aplicar a revisão: o aviso sai sem esperar a próxima carga. */
+export function clearRuleReview(tripId: string): void {
+  if (snapshot?.status === 'ready') setReview(snapshot.userId, tripId, null);
 }
 
 export function refreshTripsIfStale(userId: string): void {

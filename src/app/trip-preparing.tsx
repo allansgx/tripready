@@ -10,7 +10,7 @@ import {
   categoryLabel,
   CHECKLIST_CATEGORIES,
 } from '@/features/trips/data/checklist-catalog';
-import { resolveChecklist } from '@/features/trips/data/trip-persistence';
+import { resolveChecklist } from '@/features/trips/data/checklist-resolver';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import { t } from '@/i18n';
 import { tripRequirementsService, tripsService } from '@/services';

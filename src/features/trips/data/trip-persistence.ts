@@ -1,21 +1,18 @@
-import { getCountryName } from '@/constants/countries';
 import type { SelectedCity } from '@/features/trips/components/city-step';
+import { resolveChecklist } from '@/features/trips/data/checklist-resolver';
 import {
   describePassportChange,
   diffForPassportChange,
   diffTripRequirements,
-  resolveTripRequirements,
   type ExistingRequirement,
   type ExistingRequirementForPassport,
   type PassportChangeOutcome,
-  type ResolvedRequirement,
 } from '@/features/trips/domain/requirement-matching';
 import { todayISO } from '@/features/trips/domain/trip-status';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import type { TripDraft } from '@/features/trips/hooks/use-trip-draft';
 import {
   DataAccessError,
-  requirementCatalogService,
   tripDestinationsService,
   tripRequirementsService,
   tripsService,
@@ -24,35 +21,6 @@ import type { Trip, TripCity, TripRequirement } from '@/types/models';
 
 function sameCity(a: SelectedCity, b: { country_code: string; city_name: string }) {
   return a.countryCode === b.country_code && a.cityName === b.city_name;
-}
-
-export type ChecklistInput = {
-  tripId: string;
-  countryCodes: readonly string[];
-  startDate: string | null;
-  endDate: string | null;
-  /** País do passaporte principal do viajante; nulo quando não há. */
-  passportCountryCode: string | null;
-};
-
-/** Requisitos que a viagem deveria ter hoje, segundo o catálogo. */
-export async function resolveChecklist(input: ChecklistInput): Promise<ResolvedRequirement[]> {
-  const catalog = await requirementCatalogService.loadForTrip(
-    input.countryCodes,
-    input.passportCountryCode,
-  );
-
-  return resolveTripRequirements(
-    {
-      tripId: input.tripId,
-      countryCodes: input.countryCodes,
-      startDate: input.startDate,
-      endDate: input.endDate,
-      passportCountryCode: input.passportCountryCode,
-    },
-    catalog,
-    { countryName: getCountryName, today: todayISO() },
-  );
 }
 
 /**
