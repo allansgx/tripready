@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -38,6 +38,7 @@ import {
   MAX_TRIP_NAME_LENGTH,
 } from '@/features/trips/domain/trip-limits';
 import { getTripStatus } from '@/features/trips/domain/trip-status';
+import { useDiscardGuard } from '@/features/trips/hooks/use-discard-guard';
 import { useTripDraft } from '@/features/trips/hooks/use-trip-draft';
 import { t } from '@/i18n';
 import { isPassportChangeConflict, tripsService } from '@/services';
@@ -140,21 +141,12 @@ export default function EditTripScreen() {
     toggleCountry(country.code);
   }
 
-  const close = useCallback(() => {
-    if (!isDirty) {
-      router.back();
-      return;
-    }
-
-    showDialog(t('trip.edit.discardConfirm.title'), t('trip.edit.discardConfirm.message'), [
-      { text: t('trip.edit.discardConfirm.continue'), style: 'cancel' },
-      {
-        text: t('trip.edit.discardConfirm.discard'),
-        style: 'destructive',
-        onPress: () => router.back(),
-      },
-    ]);
-  }, [isDirty, router]);
+  useDiscardGuard(isDirty && !saved, {
+    title: t('trip.edit.discardConfirm.title'),
+    message: t('trip.edit.discardConfirm.message'),
+    keep: t('trip.edit.discardConfirm.continue'),
+    discard: t('trip.edit.discardConfirm.discard'),
+  });
 
   /**
    * A troca vale na hora, e não no "Salvar": ela reescreve a checklist, e um
@@ -315,7 +307,7 @@ export default function EditTripScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('common.action.close')}
           hitSlop={12}
-          onPress={close}
+          onPress={() => router.back()}
           style={styles.headerButton}>
           <Ionicons name="close" size={22} color={colors.text} />
         </Pressable>

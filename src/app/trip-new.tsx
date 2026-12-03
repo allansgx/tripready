@@ -34,6 +34,7 @@ import {
   MAX_TRIP_NAME_LENGTH,
   MAX_TRIPS_PER_USER,
 } from '@/features/trips/domain/trip-limits';
+import { useDiscardGuard } from '@/features/trips/hooks/use-discard-guard';
 import { useTripDraft } from '@/features/trips/hooks/use-trip-draft';
 import { t, type MessageKey } from '@/i18n';
 import { isTripLimitReachedError } from '@/services';
@@ -77,6 +78,18 @@ export default function NewTripScreen() {
   const [stepIndex, setStepIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const hasProgress =
+    draft.passportCountryCode !== null ||
+    draft.countryCodes.length > 0 ||
+    draft.range.start !== null;
+
+  const disableDiscardGuard = useDiscardGuard(hasProgress, {
+    title: t('trip.new.discardConfirm.title'),
+    message: t('trip.new.discardConfirm.message'),
+    keep: t('trip.new.discardConfirm.continue'),
+    discard: t('trip.new.discardConfirm.discard'),
+  });
 
   const step = STEPS[stepIndex];
   const { countryCodes, cities, range, name } = draft;
@@ -137,6 +150,7 @@ export default function NewTripScreen() {
         resolvedName,
         passportCountryCode,
       );
+      disableDiscardGuard();
       router.replace({ pathname: '/trip-preparing', params: { tripId: trip.id } });
     } catch (error) {
       // O teto da conta é recusado pela policy: aqui ele chega a quem entrou

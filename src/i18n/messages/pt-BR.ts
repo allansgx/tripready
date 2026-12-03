@@ -535,6 +535,10 @@ export const messages = {
   'trip.edit.discardConfirm.message': 'Você tem alterações que ainda não foram salvas.',
   'trip.edit.discardConfirm.continue': 'Continuar editando',
   'trip.edit.discardConfirm.discard': 'Descartar',
+  'trip.new.discardConfirm.title': 'Sair sem criar a viagem?',
+  'trip.new.discardConfirm.message': 'O que você escolheu até aqui será descartado.',
+  'trip.new.discardConfirm.continue': 'Continuar criando',
+  'trip.new.discardConfirm.discard': 'Sair',
   'trip.edit.error.saveRetry':
     'Sua conexão oscilou. Toque em "Salvar alterações" para tentar de novo.',
   'trip.edit.loading': 'Abrindo sua viagem...',
