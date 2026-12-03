@@ -194,10 +194,8 @@ export default function RequirementDetailScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <Header onBack={goBack} />
 
-      {/* Quem responde pela tab bar aqui é o `edges={['bottom']}` do
-          SafeAreaView, porque o rodapé é fixo e precisa ficar acima dela. Com
-          "automatic" o UIKit somaria o mesmo inset de novo no fim da lista,
-          abrindo um vão antes do botão. */}
+      {/* O inset da tab bar já vem do `edges` do SafeAreaView; com "automatic"
+          o UIKit o somaria de novo, abrindo um vão antes do botão. */}
       <ScrollView
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="never"

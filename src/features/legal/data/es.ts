@@ -1,7 +1,6 @@
 /**
  * Tradução para espanhol. Rascunho gerado a partir do texto canônico pt-BR
- * (`./pt-BR.ts`), sem valor jurídico até revisão humana — §15.2 do plano de
- * i18n. `sourceVersion` registra contra qual `version` do pt-BR esta tradução
+ * (`./pt-BR.ts`), sem valor jurídico até revisão humana. `sourceVersion` registra contra qual `version` do pt-BR esta tradução
  * foi feita; `legal-version.test.ts` falha quando divergem.
  */
 // Caminho relativo, e não o alias `@/`: este módulo é carregado tanto pelo

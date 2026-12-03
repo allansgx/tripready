@@ -276,14 +276,8 @@ export default function NewTripScreen() {
                   // costuma querer reler o resumo antes de criar.
                 />
 
-                {/*
-                  A conferência repete os blocos das etapas anteriores em vez de
-                  resumi-los em outro formato, mas aqui eles são informação: o
-                  que muda cada um é o "Alterar" do cabeçalho, que devolve a
-                  pessoa à etapa dona daquela decisão. Um chip que responde ao
-                  toque no meio de uma revisão é o que se desfaz sem querer — e
-                  tirar um país leva junto as cidades dele.
-                */}
+                {/* Os blocos são informação: só o "Alterar" muda cada um, para um toque
+                    na revisão não tirar um país e levar as cidades dele junto. */}
                 <View style={styles.block}>
                   <ReviewHeader
                     label={t('trip.review.passport.label')}

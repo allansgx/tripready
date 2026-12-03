@@ -55,7 +55,7 @@ const MONTH_NAMES: Record<Locale, readonly string[]> = {
 
 /**
  * Primeira letra de cada dia, começando no domingo. `es-ES` começaria na
- * segunda; aceito como perda conhecida — ver o plano de i18n, §5.4.
+ * segunda; aceito como perda conhecida.
  */
 const WEEKDAY_INITIALS: Record<Locale, readonly string[]> = {
   'pt-BR': ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'],

@@ -168,7 +168,7 @@ async function loadVisaRules(
 export type TranslatedTemplate = { id: string; title: string; description: string | null };
 export type TranslatedGroup = { id: string; name: string; description: string | null };
 
-/** Catálogo com texto já resolvido para a leitura — nunca usado na geração, que grava sempre pt-BR (§8.3 do plano de i18n). */
+/** Catálogo com texto já resolvido para a leitura — nunca usado na geração, que grava sempre pt-BR. */
 export type TranslatedCatalog = {
   templates: TranslatedTemplate[];
   groups: TranslatedGroup[];
@@ -249,8 +249,7 @@ type VisaRuleNotesRow = {
 
 /**
  * Observação de visto traduzida, só para as regras pedidas — fora do cache,
- * porque depende do par (passaporte, destino) da viagem aberta (§11 do plano
- * de i18n).
+ * porque depende do par (passaporte, destino) da viagem aberta.
  */
 async function loadVisaRuleNotes(
   visaRuleIds: readonly string[],

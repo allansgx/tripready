@@ -275,10 +275,9 @@ export default function TripChecklistScreen() {
     }, [load]),
   );
 
-  // Item superado continua carregado — a checklist mostra o que deixou de valer
-  // numa seção própria —, mas não conta em lugar nenhum. O filtro é refeito em
-  // cada derivação em vez de virar um memo compartilhado: o React Compiler não
-  // consegue preservar a memoização de um array que atravessa várias chamadas.
+  // O filtro é refeito em cada derivação em vez de virar um memo compartilhado:
+  // o React Compiler não preserva a memoização de um array que atravessa várias
+  // chamadas.
   const progress = useMemo(
     () => computeTripProgress(activeRequirements(requirements)),
     [requirements],
