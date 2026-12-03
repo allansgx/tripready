@@ -1,5 +1,7 @@
+import { flushCompletions, pendingCompletions } from '@/features/trips/data/completion-outbox';
 import { tripsCache } from '@/features/trips/data/trips-cache';
 import { getTripsSnapshot } from '@/features/trips/data/trips-store';
+import { applyPendingCompletions } from '@/features/trips/domain/completion-outbox';
 import {
   tripRequirementsService,
   tripsService,
@@ -20,7 +22,14 @@ async function savedTrips(userId: string): Promise<TripDetail[]> {
  */
 export async function loadTripDetail(userId: string, tripId: string): Promise<TripDetail | null> {
   try {
-    return await tripsService.getDetail(tripId);
+    await flushCompletions(userId);
+    const detail = await tripsService.getDetail(tripId);
+    if (!detail) return null;
+    const pending = await pendingCompletions(userId);
+    return {
+      ...detail,
+      trip_requirements: applyPendingCompletions(detail.trip_requirements, pending),
+    };
   } catch (error) {
     const saved = (await savedTrips(userId)).find((trip) => trip.id === tripId);
     if (!saved) throw error;
@@ -34,7 +43,10 @@ export async function loadRequirementDetail(
   requirementId: string,
 ): Promise<TripRequirementWithGroup | null> {
   try {
-    return await tripRequirementsService.getById(requirementId);
+    await flushCompletions(userId);
+    const item = await tripRequirementsService.getById(requirementId);
+    if (!item) return null;
+    return applyPendingCompletions([item], await pendingCompletions(userId))[0] ?? item;
   } catch (error) {
     for (const trip of await savedTrips(userId)) {
       const saved = trip.trip_requirements.find((item) => item.id === requirementId);

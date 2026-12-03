@@ -38,6 +38,7 @@ import {
 import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
 import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
+import { setRequirementCompleted } from '@/features/trips/data/set-completed';
 import { loadTripDetail } from '@/features/trips/data/trip-detail';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
@@ -61,7 +62,7 @@ import { destinationsWithoutVerifiedRule } from '@/features/trips/domain/visa-co
 import { getLocale, t } from '@/i18n';
 import { formatList } from '@/i18n/format';
 import { layoutTransition, SECTION_TOGGLE_MS, useReduceMotion } from '@/lib/animation';
-import { tripRequirementsService, tripsService, type TripRequirementWithGroup } from '@/services';
+import { tripsService, type TripRequirementWithGroup } from '@/services';
 import {
   colors,
   priorityColors,
@@ -470,8 +471,7 @@ export default function TripChecklistScreen() {
     if (next) void advanceAfterCompleting(requirement.category, activeRequirements(updated));
 
     try {
-      await tripRequirementsService.setCompleted(requirement.id, next);
-      markTripsStale();
+      await setRequirementCompleted(userId, requirement.id, next);
 
       // Aqui, e não só ao voltar para a lista: marcar o último obrigatório
       // cancela o lembrete de pendência no ato.

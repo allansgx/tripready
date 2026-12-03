@@ -1,7 +1,10 @@
+import * as Network from 'expo-network';
 import { AppState, type AppStateStatus, type NativeEventSubscription } from 'react-native';
 
 import { syncAllTripReminders } from '@/features/notifications/data/reminder-scheduler';
+import { flushCompletions, pendingCompletions } from '@/features/trips/data/completion-outbox';
 import { tripsCache } from '@/features/trips/data/trips-cache';
+import { applyPendingCompletions } from '@/features/trips/domain/completion-outbox';
 import { tripsService, type TripWithRelations } from '@/services';
 
 export type TripsSnapshot =
@@ -22,6 +25,7 @@ let freshFor: string | null = null;
 let latestRequest = 0;
 const listeners = new Set<() => void>();
 let foreground: NativeEventSubscription | null = null;
+let connection: { remove: () => void } | null = null;
 
 function publish(next: TripsSnapshot) {
   snapshot = next;
@@ -34,15 +38,23 @@ function onAppStateChange(state: AppStateStatus) {
   if (state === 'active' && snapshot !== null) void loadTrips(snapshot.userId);
 }
 
+// A rede voltou: é a hora de enviar as marcações guardadas e rever a lista.
+function onNetworkChange(state: Network.NetworkState) {
+  if (state.isInternetReachable && snapshot !== null) void loadTrips(snapshot.userId);
+}
+
 export function subscribeTrips(listener: () => void): () => void {
   listeners.add(listener);
   foreground ??= AppState.addEventListener('change', onAppStateChange);
+  connection ??= Network.addNetworkStateListener(onNetworkChange);
 
   return () => {
     listeners.delete(listener);
     if (listeners.size > 0) return;
     foreground?.remove();
     foreground = null;
+    connection?.remove();
+    connection = null;
 
     // Sem nenhuma tela assinando, a área logada saiu: no próximo login a lista
     // é buscada de novo, e nada da sessão anterior aparece.
@@ -73,10 +85,18 @@ export async function loadTrips(userId: string): Promise<void> {
   const hydration = snapshot === null ? hydrateFromCache(userId, request) : Promise.resolve();
 
   try {
-    const rows = await tripsService.listWithRelations(userId);
+    // Antes de buscar: o que a pessoa marcou sem rede não pode ser desfeito pela lista.
+    await flushCompletions(userId);
+    const fetched = await tripsService.listWithRelations(userId);
+    const pending = await pendingCompletions(userId);
+    const rows = fetched.map((trip) => ({
+      ...trip,
+      trip_requirements: applyPendingCompletions(trip.trip_requirements, pending),
+    }));
     if (request !== latestRequest) return;
-    publish({ userId, status: 'ready', rows, savedAt: Date.now(), offline: false });
-    void tripsCache.write(userId, rows);
+    const savedAt = Date.now();
+    publish({ userId, status: 'ready', rows, savedAt, offline: false });
+    void tripsCache.write(userId, rows, savedAt);
 
     // Reconciliação completa: é aqui que lembrete de viagem excluída some.
     void syncAllTripReminders(rows).catch(() => {});
@@ -100,4 +120,18 @@ export function refreshTripsIfStale(userId: string): void {
 /** Chamar depois de toda escrita que muda o que a lista mostra. */
 export function markTripsStale(): void {
   freshFor = null;
+}
+
+/** A marcação de um item vale na lista e no disco já, sem esperar o servidor. */
+export function patchRequirementCompletion(requirementId: string, completed: boolean): void {
+  if (snapshot?.status !== 'ready') return;
+
+  const rows = snapshot.rows.map((trip) => ({
+    ...trip,
+    trip_requirements: applyPendingCompletions(trip.trip_requirements, [
+      { requirementId, completed, at: 0 },
+    ]),
+  }));
+  publish({ ...snapshot, rows });
+  void tripsCache.write(snapshot.userId, rows, snapshot.savedAt);
 }

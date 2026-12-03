@@ -29,8 +29,11 @@ export const tripsCache = {
     }
   },
 
-  async write(userId: string, rows: TripWithRelations[]): Promise<number> {
-    const savedAt = Date.now();
+  async write(
+    userId: string,
+    rows: TripWithRelations[],
+    savedAt: number = Date.now(),
+  ): Promise<number> {
     try {
       await AsyncStorage.setItem(keyFor(userId), JSON.stringify({ savedAt, rows }));
     } catch {

@@ -39,3 +39,11 @@ export function unwrapRequired<T>(
   }
   return data;
 }
+
+/**
+ * O pedido nem chegou ao servidor. O supabase-js devolve `code` vazio quando o
+ * `fetch` falha; recusa do banco ou da policy sempre traz código.
+ */
+export function isConnectionError(error: unknown): boolean {
+  return error instanceof DataAccessError && error.code === '';
+}
