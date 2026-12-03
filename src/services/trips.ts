@@ -27,23 +27,19 @@ export type TripRequirementBrief = {
   superseded_at: string | null;
 };
 
-/** Viagem com o mínimo necessário para montar o card da listagem. */
-export type TripWithRelations = Trip & {
-  trip_countries: { country_code: string }[];
-  trip_requirements: TripRequirementBrief[];
-};
-
 /** Requisito com o nome do grupo embutido, para evitar uma segunda consulta. */
 export type TripRequirementWithGroup = TripRequirement & {
   destination_groups: { id: string; code: string; name: string } | null;
 };
 
-/** Viagem completa, para a tela de detalhe/checklist. */
+/** Viagem completa: serve à lista, à checklist e ao cache offline. */
 export type TripDetail = Trip & {
   trip_countries: TripCountry[];
   trip_cities: TripCity[];
   trip_requirements: TripRequirementWithGroup[];
 };
+
+export type TripWithRelations = TripDetail;
 
 /** Recusa de RLS no PostgREST. */
 const ROW_LEVEL_SECURITY_VIOLATION = '42501';
@@ -79,7 +75,7 @@ export const tripsService = {
     let query = supabase
       .from('trips')
       .select(
-        '*, trip_countries(country_code), trip_requirements(id, title, description, priority, completed, created_at, template_id, visa_rule_id, country_code, superseded_at)',
+        '*, trip_countries(*), trip_cities(*), trip_requirements(*, destination_groups(id, code, name))',
       )
       .eq('user_id', userId)
       .order('start_date', { ascending: true, nullsFirst: false });
