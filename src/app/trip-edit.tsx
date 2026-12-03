@@ -35,27 +35,13 @@ import {
   checkTripLimits,
   MAX_TRIP_COUNTRIES,
   MAX_TRIP_DURATION_DAYS,
-  type TripLimitIssue,
+  MAX_TRIP_NAME_LENGTH,
 } from '@/features/trips/domain/trip-limits';
 import { getTripStatus } from '@/features/trips/domain/trip-status';
 import { useTripDraft } from '@/features/trips/hooks/use-trip-draft';
 import { t } from '@/i18n';
 import { isPassportChangeConflict, tripsService } from '@/services';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
-
-const LIMIT_MESSAGE_MAX: Partial<Record<TripLimitIssue, number>> = {
-  countries: MAX_TRIP_COUNTRIES,
-  duration: MAX_TRIP_DURATION_DAYS,
-};
-
-/** Frase do limite estourado; nula quando a viagem está dentro deles. */
-function limitMessage(issue: TripLimitIssue | null): string | null {
-  if (!issue) return null;
-  return formatTripLimitMessage(issue, LIMIT_MESSAGE_MAX[issue]);
-}
-
-/** O nome cabe no card da lista e no destaque da Home; acima disso, não cabe. */
-const NAME_MAX_LENGTH = 60;
 
 /**
  * "Editar viagem": tela única com as mesmas seções e o mesmo `useTripDraft` do
@@ -141,7 +127,7 @@ export default function EditTripScreen() {
   // não marcou nada.
   function selectCountry(country: Country) {
     if (!canAddCountry(draft.countryCodes, country.code)) {
-      setNotice(formatTripLimitMessage('countries', MAX_TRIP_COUNTRIES));
+      setNotice(formatTripLimitMessage('countries'));
       return;
     }
     setNotice(null);
@@ -219,7 +205,7 @@ export default function EditTripScreen() {
     // Última barreira antes de gravar: editar não pode levar a viagem para fora
     // dos limites.
     if (!limits.isValid) {
-      setNotice(limitMessage(limits.issue));
+      setNotice(formatTripLimitMessage(limits.issue));
       return;
     }
 
@@ -327,7 +313,7 @@ export default function EditTripScreen() {
               onChangeText={changeName}
               placeholder={t('trip.edit.name.placeholder')}
               returnKeyType="done"
-              maxLength={NAME_MAX_LENGTH}
+              maxLength={MAX_TRIP_NAME_LENGTH}
               selectTextOnFocus
             />
           </View>
@@ -400,7 +386,7 @@ export default function EditTripScreen() {
             <Text style={styles.hint}>
               {limits.isValid
                 ? t('trip.limit.durationHint', { max: MAX_TRIP_DURATION_DAYS })
-                : limitMessage(limits.issue)}
+                : formatTripLimitMessage(limits.issue)}
             </Text>
           </View>
         </ScrollView>

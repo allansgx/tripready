@@ -1,5 +1,9 @@
 import { getCountryName } from '@/constants/countries';
-import type { TripLimitIssue } from '@/features/trips/domain/trip-limits';
+import {
+  MAX_TRIP_COUNTRIES,
+  MAX_TRIP_DURATION_DAYS,
+  type TripLimitIssue,
+} from '@/features/trips/domain/trip-limits';
 import type { TripStatus } from '@/features/trips/domain/trip-status';
 import { getLocale, t, type MessageKey } from '@/i18n';
 import { monthAbbreviations } from '@/i18n/format';
@@ -71,13 +75,16 @@ const LIMIT_MESSAGE_KEY: Record<TripLimitIssue, MessageKey> = {
   range: 'trip.limit.range',
 };
 
-/**
- * Frase do limite de `checkTripLimits` estourado; `max` é o teto da própria
- * regra (`countries`/`duration`), ignorado em `range`. Compartilhada por
- * "Criar viagem" e "Editar viagem", que usam o mesmo limite.
- */
-export function formatTripLimitMessage(issue: TripLimitIssue, max?: number): string {
-  return t(LIMIT_MESSAGE_KEY[issue], { max: max ?? 0 });
+const LIMIT_MAX: Record<TripLimitIssue, number> = {
+  countries: MAX_TRIP_COUNTRIES,
+  duration: MAX_TRIP_DURATION_DAYS,
+  range: 0,
+};
+
+/** Frase do limite de `checkTripLimits` estourado; nula quando a viagem está dentro deles. */
+export function formatTripLimitMessage(issue: TripLimitIssue | null): string | null {
+  if (!issue) return null;
+  return t(LIMIT_MESSAGE_KEY[issue], { max: LIMIT_MAX[issue] });
 }
 
 /** "12 out 2026" — uma data solta, fora de um intervalo. */
