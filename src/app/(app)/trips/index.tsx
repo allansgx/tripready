@@ -44,6 +44,7 @@ export default function TripsScreen() {
     isOffline,
     lastSyncedAt,
     pendingCount,
+    reviews,
     refreshIfStale,
     reload,
   } = useTrips();
@@ -138,6 +139,7 @@ export default function TripsScreen() {
               <TripCard
                 key={summary.trip.id}
                 summary={summary}
+                hasReview={summary.trip.id in reviews}
                 onPress={() =>
                   router.push({ pathname: '/trips/[id]', params: { id: summary.trip.id } })
                 }

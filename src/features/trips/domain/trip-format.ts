@@ -6,7 +6,8 @@ import {
 } from '@/features/trips/domain/trip-limits';
 import type { TripStatus } from '@/features/trips/domain/trip-status';
 import { getLocale, t, type MessageKey } from '@/i18n';
-import { monthAbbreviations } from '@/i18n/format';
+import type { RuleReview } from '@/features/trips/domain/rule-review';
+import { formatList, monthAbbreviations } from '@/i18n/format';
 import type { Season } from '@/types/models';
 
 /**
@@ -237,4 +238,34 @@ export function summarizeTripSeasons(
     headline: `${t(CROSSING_VERB_KEY[status])} ${countWord} ${t('season.plural')}`,
     detail: seasons.map((season) => t(SEASONS[season].nameKey)).join(' → '),
   };
+}
+
+/** O aviso curto de que a checklist ficou para trás das regras de entrada. */
+export function formatRuleReviewBanner(review: RuleReview): string {
+  if (review.countryCodes.length === 0) return t('trips.review.bannerGeneric');
+
+  const countries = formatList(
+    review.countryCodes.map((code) => getCountryName(code)),
+    getLocale(),
+  );
+  return t('trips.review.banner', { countries });
+}
+
+/** O que a revisão faz, em uma linha por tipo de mudança; só as que existem. */
+export function formatRuleReviewSummary(review: RuleReview): string {
+  const lines = [
+    review.toInsert.length > 0
+      ? t('trips.review.inserted', { count: review.toInsert.length })
+      : null,
+    review.toUpdate.length > 0
+      ? t('trips.review.updated', { count: review.toUpdate.length })
+      : null,
+    review.toRemoveIds.length > 0
+      ? t('trips.review.removed', { count: review.toRemoveIds.length })
+      : null,
+    review.verifiedAffected > 0
+      ? t('trips.review.verified', { count: review.verifiedAffected })
+      : null,
+  ];
+  return lines.filter((line): line is string => line !== null).join('\n');
 }

@@ -450,6 +450,31 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   },
   'offline.needsConnection':
     'Connect to the internet to make this change. What you already saved is still here.',
+  'trips.review.badge': 'Entry information updated',
+  'trips.review.banner': 'The entry information for {countries} was updated.',
+  'trips.review.bannerGeneric': 'The entry information for this trip was updated.',
+  'trips.review.action': 'See what changed',
+  'trips.review.title': 'Update the checklist?',
+  'trips.review.inserted': {
+    one: '{count} new item on the checklist.',
+    other: '{count} new items on the checklist.',
+  },
+  'trips.review.updated': {
+    one: '{count} item with updated information.',
+    other: '{count} items with updated information.',
+  },
+  'trips.review.removed': {
+    one: '{count} item that no longer applies will be removed.',
+    other: '{count} items that no longer apply will be removed.',
+  },
+  'trips.review.verified': {
+    one: '{count} item you already checked has changed. Check it again.',
+    other: '{count} items you already checked have changed. Check them again.',
+  },
+  'trips.review.apply': 'Update checklist',
+  'trips.review.later': 'Not now',
+  'trips.review.done': 'Checklist updated.',
+  'trips.review.error': 'We could not update it now. Check your connection and try again.',
   'a11y.trips.menuOptions': 'Trip options',
   'trips.checklist.empty': 'Your checklist shows up here as soon as it is ready.',
   'trips.checklist.itemCount': { one: '{count} item', other: '{count} items' },

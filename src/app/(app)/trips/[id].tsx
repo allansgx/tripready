@@ -39,6 +39,7 @@ import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
 import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
 import { setRequirementCompleted } from '@/features/trips/data/set-completed';
+import { applyRuleReview } from '@/features/trips/data/apply-rule-review';
 import { OfflineNotice } from '@/features/trips/components/offline-notice';
 import { useTrips } from '@/features/trips/hooks/use-trips';
 import { loadTripDetail } from '@/features/trips/data/trip-detail';
@@ -56,7 +57,12 @@ import {
   nextPendingCategory,
   tripSeasons,
 } from '@/features/trips/domain/requirement-matching';
-import { formatTripDates, summarizeTripSeasons } from '@/features/trips/domain/trip-format';
+import {
+  formatRuleReviewBanner,
+  formatRuleReviewSummary,
+  formatTripDates,
+  summarizeTripSeasons,
+} from '@/features/trips/domain/trip-format';
 import { computeTripProgress, type TripProgress } from '@/features/trips/domain/trip-progress';
 import { needsEntryRulesReview } from '@/features/trips/domain/trip-passport';
 import { getTripStatus } from '@/features/trips/domain/trip-status';
@@ -103,7 +109,8 @@ export default function TripChecklistScreen() {
   const navigation = useNavigation();
   const { user } = useAuth();
   const userId = user?.id ?? '';
-  const { isOffline, lastSyncedAt, pendingCount } = useTrips();
+  const { isOffline, lastSyncedAt, pendingCount, reviews } = useTrips();
+  const review = id ? (reviews[id] ?? null) : null;
   const { passports } = usePassports();
 
   // `router.canGoBack()` enxerga a árvore inteira e podia levar para outra aba.
@@ -293,6 +300,30 @@ export default function TripChecklistScreen() {
       void load();
     }, [load]),
   );
+
+  function confirmReview() {
+    if (!id || !review) return;
+    if (isOffline) {
+      showOfflineDialog();
+      return;
+    }
+
+    showDialog(t('trips.review.title'), formatRuleReviewSummary(review), [
+      { text: t('trips.review.later'), style: 'cancel' },
+      {
+        text: t('trips.review.apply'),
+        onPress: async () => {
+          try {
+            await applyRuleReview(id, review);
+            await load();
+            setNotice(t('trips.review.done'));
+          } catch {
+            setNotice(t('trips.review.error'));
+          }
+        },
+      },
+    ]);
+  }
 
   // O filtro é refeito em cada derivação em vez de virar um memo compartilhado:
   // o React Compiler não preserva a memoização de um array que atravessa várias
@@ -547,6 +578,12 @@ export default function TripChecklistScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {review ? (
+        <View style={styles.review}>
+          <Text style={styles.reviewBannerText}>{formatRuleReviewBanner(review)}</Text>
+          <Button label={t('trips.review.action')} variant="ghost" onPress={confirmReview} />
+        </View>
+      ) : null}
       {isOffline ? (
         <OfflineNotice
           style={styles.offline}
@@ -937,6 +974,18 @@ const styles = StyleSheet.create({
   seasonTexts: { flex: 1, gap: 2 },
   seasonHeadline: { ...typography.caption, color: colors.text, fontWeight: '600' },
   seasonDetail: { ...typography.caption, fontWeight: '600' },
+  review: {
+    marginHorizontal: spacing.xl - spacing.xs,
+    marginTop: spacing.sm,
+    backgroundColor: prioritySoftColors.recommended,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  reviewBannerText: {
+    ...typography.caption,
+    color: colors.text,
+  },
   offline: {
     marginHorizontal: spacing.xl - spacing.xs,
     marginTop: spacing.sm,

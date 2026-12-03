@@ -459,6 +459,31 @@ export const messages = {
   },
   'offline.needsConnection':
     'Conecte-se à internet para fazer esta alteração. O que você já salvou continua aqui.',
+  'trips.review.badge': 'Informações de entrada atualizadas',
+  'trips.review.banner': 'As informações de entrada de {countries} foram atualizadas.',
+  'trips.review.bannerGeneric': 'As informações de entrada desta viagem foram atualizadas.',
+  'trips.review.action': 'Ver o que mudou',
+  'trips.review.title': 'Atualizar a checklist?',
+  'trips.review.inserted': {
+    one: '{count} item novo na checklist.',
+    other: '{count} itens novos na checklist.',
+  },
+  'trips.review.updated': {
+    one: '{count} item com informação atualizada.',
+    other: '{count} itens com informação atualizada.',
+  },
+  'trips.review.removed': {
+    one: '{count} item que não se aplica mais será removido.',
+    other: '{count} itens que não se aplicam mais serão removidos.',
+  },
+  'trips.review.verified': {
+    one: '{count} item que você já verificou mudou. Confira de novo.',
+    other: '{count} itens que você já verificou mudaram. Confira de novo.',
+  },
+  'trips.review.apply': 'Atualizar checklist',
+  'trips.review.later': 'Agora não',
+  'trips.review.done': 'Checklist atualizada.',
+  'trips.review.error': 'Não deu para atualizar agora. Confira a conexão e tente de novo.',
   'a11y.trips.menuOptions': 'Opções da viagem',
   'trips.checklist.empty': 'Sua checklist aparece aqui assim que ficar pronta.',
   'trips.checklist.itemCount': { one: '{count} item', other: '{count} itens' },

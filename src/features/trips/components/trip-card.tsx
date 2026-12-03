@@ -62,7 +62,15 @@ const PILL_CALM_INK = '#946200';
  * Card da listagem. Cada um tem um tom só, vindo de `buildTripMoment`, que
  * pinta a faixa e o anel. Viagem concluída não mostra fração nem obrigatórios.
  */
-export function TripCard({ summary, onPress }: { summary: TripSummary; onPress: () => void }) {
+export function TripCard({
+  summary,
+  onPress,
+  hasReview = false,
+}: {
+  summary: TripSummary;
+  onPress: () => void;
+  hasReview?: boolean;
+}) {
   const { trip, countryCodes, progress, status } = summary;
   const isCompleted = status === 'completed';
 
@@ -150,6 +158,13 @@ export function TripCard({ summary, onPress }: { summary: TripSummary; onPress: 
           </View>
         ) : null}
       </View>
+
+      {hasReview ? (
+        <View style={styles.review}>
+          <Ionicons name="refresh-circle-outline" size={15} color={colors.primary} />
+          <Text style={styles.reviewText}>{t('trips.review.badge')}</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -208,6 +223,16 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.divider,
+  },
+  review: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  reviewText: {
+    ...typography.caption,
+    color: colors.primary,
+    flexShrink: 1,
   },
   footer: {
     flexDirection: 'row',
