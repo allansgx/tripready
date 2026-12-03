@@ -32,6 +32,8 @@ export function useTrips() {
     rows: own?.status === 'ready' ? own.rows : NO_TRIPS,
     isLoading: userId !== null && own === null,
     hasLoadError: own?.status === 'failed',
+    isOffline: own?.status === 'ready' && own.offline,
+    lastSyncedAt: own?.status === 'ready' ? own.savedAt : null,
     refreshIfStale,
     reload,
   };

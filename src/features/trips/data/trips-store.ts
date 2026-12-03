@@ -1,10 +1,19 @@
 import { AppState, type AppStateStatus, type NativeEventSubscription } from 'react-native';
 
 import { syncAllTripReminders } from '@/features/notifications/data/reminder-scheduler';
+import { tripsCache } from '@/features/trips/data/trips-cache';
 import { tripsService, type TripWithRelations } from '@/services';
 
 export type TripsSnapshot =
-  | { userId: string; status: 'ready'; rows: TripWithRelations[] }
+  | {
+      userId: string;
+      status: 'ready';
+      rows: TripWithRelations[];
+      /** Quando estes dados saíram do servidor; vale também para o que veio do disco. */
+      savedAt: number;
+      /** A última tentativa de atualizar falhou: o que está na tela é o salvo. */
+      offline: boolean;
+    }
   | { userId: string; status: 'failed' }
   | null;
 
@@ -47,6 +56,13 @@ export function getTripsSnapshot(): TripsSnapshot {
   return snapshot;
 }
 
+// O disco entra na tela enquanto a rede responde, e só se a rede ainda não chegou.
+async function hydrateFromCache(userId: string, request: number): Promise<void> {
+  const cached = await tripsCache.read(userId);
+  if (!cached || request !== latestRequest || snapshot !== null) return;
+  publish({ userId, status: 'ready', rows: cached.rows, savedAt: cached.savedAt, offline: false });
+}
+
 // Marca antes de buscar: outra tela que ganhe foco durante a requisição não
 // dispara uma segunda.
 export async function loadTrips(userId: string): Promise<void> {
@@ -54,18 +70,25 @@ export async function loadTrips(userId: string): Promise<void> {
   freshFor = userId;
   if (snapshot?.userId === userId && snapshot.status === 'failed') publish(null);
 
+  const hydration = snapshot === null ? hydrateFromCache(userId, request) : Promise.resolve();
+
   try {
     const rows = await tripsService.listWithRelations(userId);
     if (request !== latestRequest) return;
-    publish({ userId, status: 'ready', rows });
+    publish({ userId, status: 'ready', rows, savedAt: Date.now(), offline: false });
+    void tripsCache.write(userId, rows);
 
     // Reconciliação completa: é aqui que lembrete de viagem excluída some.
     void syncAllTripReminders(rows).catch(() => {});
   } catch {
+    await hydration;
     if (request !== latestRequest) return;
     freshFor = null;
     // Com uma lista já na tela, a falha não a troca pelo aviso de erro.
-    if (snapshot?.userId === userId && snapshot.status === 'ready') return;
+    if (snapshot?.userId === userId && snapshot.status === 'ready') {
+      publish({ ...snapshot, offline: true });
+      return;
+    }
     publish({ userId, status: 'failed' });
   }
 }
