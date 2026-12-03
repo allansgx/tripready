@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 import { CountryFlag } from '@/components/ui/country-flag';
 import { SectionLabel } from '@/components/ui/section-label';
 import { getCountryName } from '@/constants/countries';
+import { useAuth } from '@/features/auth/auth-context';
 import { resolveRequirementDetail } from '@/features/trips/data/requirement-text';
+import { loadRequirementDetail } from '@/features/trips/data/trip-detail';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
@@ -53,6 +55,8 @@ export default function RequirementDetailScreen() {
   }>();
   const router = useRouter();
   const navigation = useNavigation();
+  const { user } = useAuth();
+  const userId = user?.id ?? '';
 
   const [requirement, setRequirement] = useState<TripRequirementWithGroup | null>(null);
   const [offers, setOffers] = useState<RequirementOffer[]>([]);
@@ -79,7 +83,7 @@ export default function RequirementDetailScreen() {
 
     async function load() {
       try {
-        const loaded = await tripRequirementsService.getById(requirementId);
+        const loaded = await loadRequirementDetail(userId, requirementId);
         const item = loaded ? await resolveRequirementDetail(loaded, getLocale()) : loaded;
         if (!active) return;
         setRequirement(item);
@@ -123,7 +127,7 @@ export default function RequirementDetailScreen() {
     return () => {
       active = false;
     };
-  }, [requirementId, attempt]);
+  }, [requirementId, attempt, userId]);
 
   // Marcar encerra a visita e volta; desmarcar fica, porque quem desmarca está
   // reabrindo o item para reler. A volta só acontece se a escrita der certo.

@@ -19,6 +19,7 @@ import { CountryFlag } from '@/components/ui/country-flag';
 import { showDialog } from '@/components/ui/dialog';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { getCountryName } from '@/constants/countries';
+import { useAuth } from '@/features/auth/auth-context';
 import { ReminderOptInCard } from '@/features/notifications/components/reminder-opt-in-card';
 import {
   canAskForReminders,
@@ -37,6 +38,7 @@ import {
 import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
 import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
+import { loadTripDetail } from '@/features/trips/data/trip-detail';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
@@ -96,6 +98,8 @@ export default function TripChecklistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const navigation = useNavigation();
+  const { user } = useAuth();
+  const userId = user?.id ?? '';
   const { passports } = usePassports();
 
   // `router.canGoBack()` enxerga a árvore inteira e podia levar para outra aba.
@@ -236,7 +240,7 @@ export default function TripChecklistScreen() {
     if (!id) return;
 
     try {
-      const detail = await tripsService.getDetail(id);
+      const detail = await loadTripDetail(userId, id);
       if (!detail) {
         setPhase('missing');
         return;
@@ -266,7 +270,7 @@ export default function TripChecklistScreen() {
       setPhase((current) => (current === 'ready' ? current : 'failed'));
       setNotice(t('trips.checklist.loadRetry'));
     }
-  }, [id]);
+  }, [id, userId]);
 
   // Recarrega ao voltar da edição da viagem ou do detalhe de um item.
   useFocusEffect(
