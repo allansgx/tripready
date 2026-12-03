@@ -13,14 +13,13 @@ import { useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
-import { getCountryName } from '@/constants/countries';
 import { NextTripHero } from '@/features/trips/components/next-trip-hero';
 import type { FieldPointer } from '@/features/trips/components/season-field';
 import { SeasonalBackdrop } from '@/features/trips/components/seasonal-backdrop';
 import { TravelTipsCarousel } from '@/features/trips/components/travel-tips-carousel';
 import { showTripLimitDialog } from '@/features/trips/components/trip-limit-dialog';
-import { catalogCache } from '@/features/trips/data/catalog-cache';
-import { resolveRequirementText, tripSeasons } from '@/features/trips/domain/requirement-matching';
+import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
+import { tripSeasons } from '@/features/trips/domain/requirement-matching';
 import { hasReachedTripLimit } from '@/features/trips/domain/trip-limits';
 import {
   buildTripSummaries,
@@ -29,45 +28,27 @@ import {
 } from '@/features/trips/domain/trip-summary';
 import { useTrips } from '@/features/trips/hooks/use-trips';
 import { t, useLocale, type Locale } from '@/i18n';
-import { requirementCatalogService, type TripWithRelations } from '@/services';
+import type { TripWithRelations } from '@/services';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 const BRAND_LOGO = require('@/assets/images/splash-icon.png');
 
-/**
- * Título e descrição no idioma ativo, resolvidos por cima do que já veio
- * gravado (sempre pt-BR). Falha de rede com cache frio não derruba a tela: os
- * itens continuam com o texto gravado, em pt-BR (§8.3/§12 do plano de i18n).
- */
-async function resolveDisplayText(
+async function resolveTripsText(
   rows: TripWithRelations[],
   locale: Locale,
 ): Promise<TripWithRelations[]> {
-  const allRequirements = rows.flatMap((row) => row.trip_requirements ?? []);
-  if (allRequirements.length === 0) return rows;
+  const resolved = await resolveRequirementsText(
+    rows.flatMap((row) => row.trip_requirements),
+    locale,
+  );
 
-  try {
-    const visaRuleIds = allRequirements.flatMap((item) =>
-      item.visa_rule_id ? [item.visa_rule_id] : [],
-    );
-
-    const [catalog, visaRuleNotes] = await Promise.all([
-      catalogCache.get(locale),
-      requirementCatalogService.loadVisaRuleNotes(visaRuleIds, locale),
-    ]);
-
-    const templates = new Map(catalog.templates.map((template) => [template.id, template]));
-
-    return rows.map((row) => ({
-      ...row,
-      trip_requirements: (row.trip_requirements ?? []).map((item) => ({
-        ...item,
-        ...resolveRequirementText(item, { templates, visaRuleNotes }, getCountryName),
-      })),
-    }));
-  } catch {
-    return rows;
-  }
+  let cursor = 0;
+  return rows.map((row) => {
+    const end = cursor + row.trip_requirements.length;
+    const trip_requirements = resolved.slice(cursor, end);
+    cursor = end;
+    return { ...row, trip_requirements };
+  });
 }
 
 /** Início: a próxima viagem e o ambiente dela. A lista fica na aba Viagens. */
@@ -107,7 +88,7 @@ export default function HomeScreen() {
     if (isLoadingTrips) return;
 
     let active = true;
-    void resolveDisplayText(rows, locale).then((resolved) => {
+    void resolveTripsText(rows, locale).then((resolved) => {
       if (!active) return;
       // `buildTripSummaries` já ordena por relevância.
       const sections = splitTripSections(buildTripSummaries(resolved));

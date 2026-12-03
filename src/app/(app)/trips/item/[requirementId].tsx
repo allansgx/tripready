@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { CountryFlag } from '@/components/ui/country-flag';
 import { SectionLabel } from '@/components/ui/section-label';
 import { getCountryName } from '@/constants/countries';
-import { catalogCache } from '@/features/trips/data/catalog-cache';
+import { resolveRequirementDetail } from '@/features/trips/data/requirement-text';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
@@ -18,15 +18,11 @@ import {
   type IoniconName,
 } from '@/features/trips/data/checklist-catalog';
 import { buildAffiliateClick } from '@/features/trips/domain/affiliate-click';
-import {
-  describeRequirementScope,
-  resolveRequirementText,
-} from '@/features/trips/domain/requirement-matching';
+import { describeRequirementScope } from '@/features/trips/domain/requirement-matching';
 import { todayISO } from '@/features/trips/domain/trip-status';
 import { getLocale, t } from '@/i18n';
 import {
   affiliateClicksService,
-  requirementCatalogService,
   requirementOffersService,
   tripRequirementsService,
   tripsService,
@@ -49,43 +45,6 @@ import type { RequirementOffer } from '@/types/models';
  * esta espera a linha destravaria com a tela ainda em transição.
  */
 const OFFER_PRESS_COOLDOWN_MS = 1000;
-
-/**
- * Título, descrição e nome do grupo no idioma ativo, resolvidos por cima do
- * que já veio gravado (sempre pt-BR). Falha de rede com cache frio não
- * derruba a tela: o item continua com o texto gravado (§8.3/§12 do plano de
- * i18n).
- */
-async function resolveDisplayText(
-  item: TripRequirementWithGroup,
-): Promise<TripRequirementWithGroup> {
-  try {
-    const locale = getLocale();
-    const [catalog, visaRuleNotes] = await Promise.all([
-      catalogCache.get(locale),
-      requirementCatalogService.loadVisaRuleNotes(
-        item.visa_rule_id ? [item.visa_rule_id] : [],
-        locale,
-      ),
-    ]);
-
-    const templates = new Map(catalog.templates.map((template) => [template.id, template]));
-    const groups = new Map(catalog.groups.map((group) => [group.id, group]));
-
-    const translatedGroup = item.group_id ? groups.get(item.group_id) : undefined;
-
-    return {
-      ...item,
-      ...resolveRequirementText(item, { templates, visaRuleNotes }, getCountryName),
-      destination_groups:
-        translatedGroup && item.destination_groups
-          ? { ...item.destination_groups, name: translatedGroup.name }
-          : item.destination_groups,
-    };
-  } catch {
-    return item;
-  }
-}
 
 export default function RequirementDetailScreen() {
   const { requirementId, tripId } = useLocalSearchParams<{
@@ -119,7 +78,7 @@ export default function RequirementDetailScreen() {
     async function load() {
       try {
         const loaded = await tripRequirementsService.getById(requirementId);
-        const item = loaded ? await resolveDisplayText(loaded) : loaded;
+        const item = loaded ? await resolveRequirementDetail(loaded, getLocale()) : loaded;
         if (!active) return;
         setRequirement(item);
 

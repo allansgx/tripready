@@ -36,7 +36,7 @@ import {
 } from '@/features/trips/components/celebration-overlay';
 import { FlagRow } from '@/features/trips/components/flag-row';
 import { usePassports } from '@/features/passports/passports-context';
-import { catalogCache } from '@/features/trips/data/catalog-cache';
+import { resolveRequirementsText } from '@/features/trips/data/requirement-text';
 import { markTripsStale } from '@/features/trips/data/trips-store';
 import {
   CATEGORY_ICONS,
@@ -49,7 +49,6 @@ import {
   groupRequirementsByCategory,
   isSectionComplete,
   nextPendingCategory,
-  resolveRequirementText,
   tripSeasons,
 } from '@/features/trips/domain/requirement-matching';
 import { formatTripDates, summarizeTripSeasons } from '@/features/trips/domain/trip-format';
@@ -60,12 +59,7 @@ import { destinationsWithoutVerifiedRule } from '@/features/trips/domain/visa-co
 import { getLocale, t } from '@/i18n';
 import { formatList } from '@/i18n/format';
 import { layoutTransition, SECTION_TOGGLE_MS, useReduceMotion } from '@/lib/animation';
-import {
-  requirementCatalogService,
-  tripRequirementsService,
-  tripsService,
-  type TripRequirementWithGroup,
-} from '@/services';
+import { tripRequirementsService, tripsService, type TripRequirementWithGroup } from '@/services';
 import {
   colors,
   priorityColors,
@@ -86,38 +80,6 @@ const COMPLETION_BEAT_MS = 360;
 
 function wait(duration: number) {
   return new Promise((resolve) => setTimeout(resolve, duration));
-}
-
-/**
- * Título e descrição no idioma ativo, resolvidos por cima do que já veio
- * gravado (sempre pt-BR). Falha de rede com cache frio não derruba a tela: os
- * itens continuam com o texto gravado, em pt-BR (§8.3/§12 do plano de i18n).
- */
-async function resolveDisplayText(
-  requirements: readonly TripRequirementWithGroup[],
-): Promise<TripRequirementWithGroup[]> {
-  if (requirements.length === 0) return [...requirements];
-
-  try {
-    const locale = getLocale();
-    const visaRuleIds = requirements.flatMap((item) =>
-      item.visa_rule_id ? [item.visa_rule_id] : [],
-    );
-
-    const [catalog, visaRuleNotes] = await Promise.all([
-      catalogCache.get(locale),
-      requirementCatalogService.loadVisaRuleNotes(visaRuleIds, locale),
-    ]);
-
-    const templates = new Map(catalog.templates.map((template) => [template.id, template]));
-
-    return requirements.map((requirement) => ({
-      ...requirement,
-      ...resolveRequirementText(requirement, { templates, visaRuleNotes }, getCountryName),
-    }));
-  } catch {
-    return [...requirements];
-  }
 }
 
 /** "8 de 11 itens verificados", sempre no mesmo formato. */
@@ -275,7 +237,7 @@ export default function TripChecklistScreen() {
       setCities(detail.trip_cities ?? []);
       setPassportCountryCode(detail.passport_country_code);
 
-      const resolved = await resolveDisplayText(detail.trip_requirements ?? []);
+      const resolved = await resolveRequirementsText(detail.trip_requirements, getLocale());
       setRequirements(resolved);
 
       if (!didExpandRef.current) {
