@@ -119,7 +119,8 @@ export default function TripChecklistScreen() {
   const [cities, setCities] = useState<TripCity[]>([]);
   const [requirements, setRequirements] = useState<TripRequirementWithGroup[]>([]);
   const [passportCountryCode, setPassportCountryCode] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading');
+  const isLoading = phase === 'loading';
   const [expanded, setExpanded] = useState<ReadonlySet<RequirementCategory>>(new Set());
   const [supersededOpen, setSupersededOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -229,7 +230,10 @@ export default function TripChecklistScreen() {
 
     try {
       const detail = await tripsService.getDetail(id);
-      if (!detail) return;
+      if (!detail) {
+        setPhase('missing');
+        return;
+      }
       setName(detail.name);
       setDates(formatTripDates(detail.start_date, detail.end_date));
       setRange({ start: detail.start_date, end: detail.end_date });
@@ -239,6 +243,8 @@ export default function TripChecklistScreen() {
 
       const resolved = await resolveRequirementsText(detail.trip_requirements, getLocale());
       setRequirements(resolved);
+      setPhase('ready');
+      setNotice(null);
 
       if (!didExpandRef.current) {
         didExpandRef.current = true;
@@ -250,9 +256,8 @@ export default function TripChecklistScreen() {
         if (first) setExpanded(new Set([first.category]));
       }
     } catch {
+      setPhase((current) => (current === 'ready' ? current : 'failed'));
       setNotice(t('trips.checklist.loadRetry'));
-    } finally {
-      setIsLoading(false);
     }
   }, [id]);
 
@@ -489,8 +494,36 @@ export default function TripChecklistScreen() {
     );
   }
 
+  if (phase === 'missing' || phase === 'failed') {
+    const missing = phase === 'missing';
+
+    return (
+      <SafeAreaView style={styles.screen} edges={['top']}>
+        <View style={styles.centered}>
+          <Text style={styles.hint}>
+            {missing ? t('trips.detail.notFound') : t('trips.error.loadRetry')}
+          </Text>
+          <Button
+            label={missing ? t('trips.action.seeTrips') : t('common.action.retry')}
+            variant="ghost"
+            onPress={() => {
+              if (missing) {
+                router.replace('/trips');
+                return;
+              }
+              setPhase('loading');
+              void load();
+            }}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+
       {/* "automatic": sem isso o fim da lista fica sob a tab bar flutuante do iOS. */}
       <ScrollView
         ref={scrollRef}
@@ -578,8 +611,6 @@ export default function TripChecklistScreen() {
             </View>
           ) : null}
         </View>
-
-        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
         {needsPassportReview ? (
           <View style={styles.reviewCard}>
@@ -885,6 +916,8 @@ const styles = StyleSheet.create({
   seasonHeadline: { ...typography.caption, color: colors.text, fontWeight: '600' },
   seasonDetail: { ...typography.caption, fontWeight: '600' },
   notice: {
+    marginHorizontal: spacing.xl - spacing.xs,
+    marginTop: spacing.sm,
     ...typography.caption,
     color: colors.text,
     backgroundColor: prioritySoftColors.recommended,

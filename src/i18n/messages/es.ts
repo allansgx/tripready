@@ -407,6 +407,8 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'trips.action.edit': 'Editar viaje',
   'trips.action.delete': 'Eliminar viaje',
   'trips.action.backToTrip': 'Volver al viaje',
+  'trips.action.seeTrips': 'Ver mis viajes',
+  'trips.detail.notFound': 'Este viaje ya no está en tu lista.',
   'trips.error.loadRetry': 'Tu conexión falló. Toca para cargar de nuevo.',
   'trips.error.menuRetry': 'Tu conexión falló. Toca el menú para volver a intentar.',
   'a11y.openItem': 'Abrir {name}',
@@ -484,7 +486,8 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
     'Algunas sugerencias pueden generar una comisión para Triperi, sin costo adicional para ti.',
   'requirement.officialReminder': 'Confirma siempre en los canales oficiales antes de viajar.',
   'requirement.notFound': 'Este elemento ya no está en tu lista.',
-  'requirement.error.loadRetry': 'Tu conexión falló. Vuelve y abre el elemento de nuevo.',
+  'requirement.error.loadRetry':
+    'Tu conexión falló. Toca volver a intentar para abrir el elemento.',
   'requirement.error.toggleRetry': 'Tu conexión falló. Toca de nuevo para guardar.',
   'a11y.requirement.openSource': 'Abrir la fuente oficial: {name}',
   'requirement.uncheckButton': 'Desmarcar elemento',
@@ -528,7 +531,7 @@ export const messages: Readonly<Record<MessageKey, Message>> = {
   'trip.review.itinerary.label': 'ITINERARIO',
   'trip.review.itinerary.action': 'Cambiar itinerario',
 
-  'trip.edit.error.loadRetry': 'Tu conexión falló. Toca guardar para volver a intentar.',
+  'trip.edit.error.loadRetry': 'Tu conexión falló. Toca volver a intentar para abrir el viaje.',
   'trip.edit.discardConfirm.title': '¿Descartar cambios?',
   'trip.edit.discardConfirm.message': 'Tienes cambios que aún no se guardaron.',
   'trip.edit.discardConfirm.continue': 'Seguir editando',

@@ -57,6 +57,8 @@ export default function RequirementDetailScreen() {
   const [requirement, setRequirement] = useState<TripRequirementWithGroup | null>(null);
   const [offers, setOffers] = useState<RequirementOffer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -87,7 +89,7 @@ export default function RequirementDetailScreen() {
           void loadOffers(item);
         }
       } catch {
-        if (active) setNotice(t('requirement.error.loadRetry'));
+        if (active) setLoadFailed(true);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -121,7 +123,7 @@ export default function RequirementDetailScreen() {
     return () => {
       active = false;
     };
-  }, [requirementId]);
+  }, [requirementId, attempt]);
 
   // Marcar encerra a visita e volta; desmarcar fica, porque quem desmarca está
   // reabrindo o item para reler. A volta só acontece se a escrita der certo.
@@ -160,8 +162,22 @@ export default function RequirementDetailScreen() {
       <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
         <Header onBack={goBack} />
         <View style={styles.centered}>
-          <Text style={styles.emptyTitle}>{t('requirement.notFound')}</Text>
-          <Button label={t('trips.action.backToTrip')} variant="ghost" onPress={goBack} />
+          <Text style={styles.emptyTitle}>
+            {t(loadFailed ? 'requirement.error.loadRetry' : 'requirement.notFound')}
+          </Text>
+          <Button
+            label={t(loadFailed ? 'common.action.retry' : 'trips.action.backToTrip')}
+            variant="ghost"
+            onPress={() => {
+              if (!loadFailed) {
+                goBack();
+                return;
+              }
+              setLoadFailed(false);
+              setIsLoading(true);
+              setAttempt((current) => current + 1);
+            }}
+          />
         </View>
       </SafeAreaView>
     );

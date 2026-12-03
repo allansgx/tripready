@@ -65,6 +65,8 @@ export default function EditTripScreen() {
 
   const [baseline, setBaseline] = useState<TripEditBaseline | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [missing, setMissing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [pickingCountries, setPickingCountries] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -85,7 +87,11 @@ export default function EditTripScreen() {
     tripsService
       .getDetail(tripId)
       .then((detail) => {
-        if (!active || !detail) return;
+        if (!active) return;
+        if (!detail) {
+          setMissing(true);
+          return;
+        }
 
         hydrate({
           name: detail.name,
@@ -106,7 +112,7 @@ export default function EditTripScreen() {
         });
       })
       .catch(() => {
-        if (active) setNotice(t('trip.edit.error.loadRetry'));
+        if (active) setLoadFailed(true);
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -233,6 +239,31 @@ export default function EditTripScreen() {
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.hint}>{t('trip.edit.loading')}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (missing || loadFailed) {
+    return (
+      <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+        <View style={styles.centered}>
+          <Text style={styles.hint}>
+            {t(missing ? 'trips.detail.notFound' : 'trip.edit.error.loadRetry')}
+          </Text>
+          <Button
+            label={t(missing ? 'common.action.close' : 'common.action.retry')}
+            variant="ghost"
+            onPress={() => {
+              if (missing) {
+                router.back();
+                return;
+              }
+              setLoadFailed(false);
+              setIsLoading(true);
+              setReload((current) => current + 1);
+            }}
+          />
         </View>
       </SafeAreaView>
     );
