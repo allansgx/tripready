@@ -118,6 +118,13 @@ export default function TripChecklistScreen() {
   const [countries, setCountries] = useState<TripCountry[]>([]);
   const [cities, setCities] = useState<TripCity[]>([]);
   const [requirements, setRequirements] = useState<TripRequirementWithGroup[]>([]);
+  /** A lista mais recente, para dois toques seguidos não partirem da mesma foto. */
+  const requirementsRef = useRef<TripRequirementWithGroup[]>([]);
+
+  function commitRequirements(next: TripRequirementWithGroup[]) {
+    requirementsRef.current = next;
+    setRequirements(next);
+  }
   const [passportCountryCode, setPassportCountryCode] = useState<string | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'missing' | 'failed'>('loading');
   const isLoading = phase === 'loading';
@@ -242,7 +249,7 @@ export default function TripChecklistScreen() {
       setPassportCountryCode(detail.passport_country_code);
 
       const resolved = await resolveRequirementsText(detail.trip_requirements, getLocale());
-      setRequirements(resolved);
+      commitRequirements(resolved);
       setPhase('ready');
       setNotice(null);
 
@@ -448,13 +455,13 @@ export default function TripChecklistScreen() {
   async function toggle(requirement: TripRequirementWithGroup) {
     const next = !requirement.completed;
 
-    const updated = requirements.map((item) =>
+    const updated = requirementsRef.current.map((item) =>
       item.id === requirement.id ? { ...item, completed: next } : item,
     );
 
     // Atualiza na hora: a checklist reflete o progresso sem esperar a rede.
     animateSections();
-    setRequirements(updated);
+    commitRequirements(updated);
     setNotice(null);
 
     if (next) void advanceAfterCompleting(requirement.category, activeRequirements(updated));
@@ -467,8 +474,8 @@ export default function TripChecklistScreen() {
       // cancela o lembrete de pendência no ato.
       void syncTripReminders(reminderTrip, activeRequirements(updated)).catch(() => {});
     } catch {
-      setRequirements((current) =>
-        current.map((item) =>
+      commitRequirements(
+        requirementsRef.current.map((item) =>
           item.id === requirement.id ? { ...item, completed: requirement.completed } : item,
         ),
       );
