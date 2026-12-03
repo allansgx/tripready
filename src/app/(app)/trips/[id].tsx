@@ -751,7 +751,7 @@ function RequiredLine({ progress }: { progress: ReturnType<typeof computeTripPro
   );
 }
 
-/** Dois alvos de toque: a caixa marca o item, o resto da linha abre o detalhe. */
+/** Dois alvos irmãos: a caixa marca o item, o resto da linha abre o detalhe. */
 function RequirementRow({
   requirement,
   first,
@@ -766,15 +766,7 @@ function RequirementRow({
   const tone = priorityColors[requirement.priority];
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('a11y.openItem', { name: requirement.title })}
-      onPress={onOpen}
-      style={({ pressed }) => [
-        styles.item,
-        !first && styles.itemDivided,
-        pressed && styles.itemPressed,
-      ]}>
+    <View style={[styles.item, !first && styles.itemDivided]}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: requirement.completed }}
@@ -790,26 +782,32 @@ function RequirementRow({
         ) : null}
       </Pressable>
 
-      <View style={styles.itemTexts}>
-        <Text
-          style={[styles.itemTitle, requirement.completed && styles.itemTitleDone]}
-          numberOfLines={2}>
-          {requirement.title}
-        </Text>
-
-        <View style={styles.itemMeta}>
-          <View style={[styles.dot, { backgroundColor: tone }]} />
-          <Text style={[styles.priority, { color: tone }]}>
-            {priorityLabel(requirement.priority)}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('a11y.openItem', { name: requirement.title })}
+        onPress={onOpen}
+        style={({ pressed }) => [styles.itemMain, pressed && styles.itemPressed]}>
+        <View style={styles.itemTexts}>
+          <Text
+            style={[styles.itemTitle, requirement.completed && styles.itemTitleDone]}
+            numberOfLines={2}>
+            {requirement.title}
           </Text>
-          {requirement.country_code ? (
-            <CountryFlag code={requirement.country_code} size={13} />
-          ) : null}
-        </View>
-      </View>
 
-      <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-    </Pressable>
+          <View style={styles.itemMeta}>
+            <View style={[styles.dot, { backgroundColor: tone }]} />
+            <Text style={[styles.priority, { color: tone }]}>
+              {priorityLabel(requirement.priority)}
+            </Text>
+            {requirement.country_code ? (
+              <CountryFlag code={requirement.country_code} size={13} />
+            ) : null}
+          </View>
+        </View>
+
+        <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -948,6 +946,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingVertical: spacing.md,
+  },
+  itemMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   itemDivided: {
     borderTopWidth: StyleSheet.hairlineWidth,
