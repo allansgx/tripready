@@ -3,7 +3,10 @@
 Duas features, nesta ordem. A primeira cria o cache local de viagens; a segunda
 usa a lista já carregada para comparar a checklist com o catálogo.
 
-Status: **planejado, nada implementado.**
+Status: **implementado** nas issues #9 a #18. Faltam o que só um aparelho e o banco
+remoto confirmam: o teste em modo avião (parte A), `db push` da migration
+`20260921120000_apply_requirement_review.sql` e a execução do pgTAP (parte B).
+Este documento sai da pasta quando isso fechar.
 
 ---
 
